@@ -1,0 +1,80 @@
+
+const workspace = document.querySelector(".workspace");
+
+const input = document.getElementById("prompt");
+const sendButton = document.querySelector(".input-area button");
+
+function createChat() {
+  workspace.innerHTML = `
+    <div id="messages" style="
+      width:min(750px,100%);
+      height:100%;
+      overflow-y:auto;
+      padding:15px;
+    "></div>
+
+    <div class="input-area">
+      <input id="prompt" placeholder="Ask OpenAI anything...">
+      <button id="send">↑</button>
+    </div>
+  `;
+
+  const messages = document.getElementById("messages");
+  const newInput = document.getElementById("prompt");
+  const button = document.getElementById("send");
+
+  function send() {
+    const value = newInput.value.trim();
+    if (!value) return;
+
+    messages.innerHTML += `
+      <div style="
+        text-align:right;
+        margin:15px 0;
+      ">
+        <span style="
+          display:inline-block;
+          background:#1d1d1f;
+          color:white;
+          padding:12px 17px;
+          border-radius:16px;
+          max-width:85%;
+          overflow-wrap:anywhere;
+        ">${escapeHTML(value)}</span>
+      </div>
+    `;
+
+    messages.scrollTop = messages.scrollHeight;
+    newInput.value = "";
+
+    messages.innerHTML += `
+      <div style="
+        margin:15px 0;
+        padding:12px;
+        color:#777;
+      ">
+        OpenAI AI connection is not configured yet.
+      </div>
+    `;
+  }
+
+  button.onclick = send;
+
+  newInput.addEventListener("keydown", e => {
+    if (e.key === "Enter") send();
+  });
+}
+
+function escapeHTML(text) {
+  return text.replace(/[&<>"']/g, char => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;"
+  })[char]);
+}
+
+document.querySelector(".new-chat").onclick = createChat;
+
+createChat();
