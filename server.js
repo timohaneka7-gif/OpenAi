@@ -1,39 +1,76 @@
+
 const express = require("express");
 const cors = require("cors");
 const { GoogleGenAI } = require("@google/genai");
 
 const app = express();
 
-app.use(cors());
-app.use(express.json());
+app.set("trust proxy", 1);
+
+const ALLOWED_ORIGIN = "https://openai-workspace.onrender.com";
+
+app.use(cors({
+  origin: (origin, callback) => {
+    if (!origin || origin === ALLOWED_ORIGIN) {
+      return callback(null, true);
+    }
+    return callback(new Error("Origin not allowed"));
+  }
+}));
+
+app.use(express.json({ limit: "20kb" }));
 app.use(express.static("public"));
 
-const ai = new GoogleGenAI({
-  apiKey: process.env.GEMINI_API_KEY
-});
-
 const MODELS = [
-  {
-    id: "gemini-3.5-flash-lite",
-    name: "Gemini 3.5 Flash-Lite"
-  },
-  {
-    id: "gemini-3.5-flash",
-    name: "Gemini 3.5 Flash"
-  },
-  {
-    id: "gemini-3.8-flash",
-    name: "Gemini 3.8 Flash"
-  },
-  {
-    id: "gemini-3.1-flash-lite",
-    name: "Gemini 3.1 Flash-Lite"
-  }
+  { id: "gemini-3.5-flash-lite", name: "Gemini 3.5 Flash-Lite" },
+  { id: "gemini-3.5-flash", name: "Gemini 3.5 Flash" },
+  { id: "gemini-3.8-flash", name: "Gemini 3.8 Flash" },
+  { id: "gemini-3.1-flash-lite", name: "Gemini 3.1 Flash-Lite" }
 ];
 
 const DEFAULT_MODEL = "gemini-3.5-flash-lite";
 
-// Список доступных моделей
+// Ограничение запросов по IP
+const requests = new Map();
+const WINDOW_MS = 10 * 60 * 1000;
+const MAX_REQUESTS = 20;
+
+function rateLimit(req, res, next) {
+  const now = Date.now();
+  const ip = req.ip || "unknown";
+
+  // Удаляем просроченные записи
+  for (const [key, data] of requests) {
+    if (now - data.start >= WINDOW_MS) {
+      requests.delete(key);
+    }
+  }
+
+  let data = requests.get(ip);
+
+  if (!data || now - data.start >= WINDOW_MS) {
+    data = { start: now, count: 0 };
+  }
+
+  data.count++;
+  requests.set(ip, data);
+
+  if (requests.size > 10000) {
+    return res.status(503).json({
+      error: "Server temporarily unavailable."
+    });
+  }
+
+  if (data.count > MAX_REQUESTS) {
+    return res.status(429).json({
+      error: "Too many requests. Try again later."
+    });
+  }
+
+  next();
+}
+
+// Список моделей
 app.get("/api/models", (req, res) => {
   res.json({
     models: MODELS,
@@ -41,27 +78,27 @@ app.get("/api/models", (req, res) => {
   });
 });
 
-app.post("/api/chat", async (req, res) => {
+// Защищённый чат
+app.post("/api/chat", rateLimit, async (req, res) => {
   try {
-    const {
-      message,
-      history = [],
-      model = DEFAULT_MODEL
-    } = req.body;
+    const { message, history = [], model = DEFAULT_MODEL } = req.body;
 
     if (!process.env.GEMINI_API_KEY) {
       return res.status(500).json({
-        error: "Gemini API key is not configured."
+        error: "API key is not configured."
       });
     }
 
-    if (!message || typeof message !== "string") {
+    if (
+      typeof message !== "string" ||
+      !message.trim() ||
+      message.length > 4000
+    ) {
       return res.status(400).json({
-        error: "Message is required."
+        error: "Invalid message."
       });
     }
 
-    // Проверяем выбранную модель
     const selectedModel = MODELS.find(
       item => item.id === model
     );
@@ -72,28 +109,42 @@ app.post("/api/chat", async (req, res) => {
       });
     }
 
-    const safeHistory = Array.isArray(history)
-      ? history.slice(-20)
-      : [];
+    if (!Array.isArray(history) || history.length > 20) {
+      return res.status(400).json({
+        error: "Invalid chat history."
+      });
+    }
 
-    const contents = [
-      ...safeHistory.map(item => ({
-        role: item.role === "model" ? "model" : "user",
-        parts: [{
-          text: String(item.text || "").slice(0, 4000)
-        }]
-      })),
-      {
-        role: "user",
-        parts: [{
-          text: message.slice(0, 4000)
-        }]
+    const safeHistory = history.map(item => {
+      if (
+        !item ||
+        typeof item.text !== "string" ||
+        !["user", "model"].includes(item.role)
+      ) {
+        throw new Error("Invalid history item");
       }
-    ];
+
+      return {
+        role: item.role,
+        parts: [{
+          text: item.text.slice(0, 4000)
+        }]
+      };
+    });
+
+    const ai = new GoogleGenAI({
+      apiKey: process.env.GEMINI_API_KEY
+    });
 
     const response = await ai.models.generateContent({
       model: selectedModel.id,
-      contents,
+      contents: [
+        ...safeHistory,
+        {
+          role: "user",
+          parts: [{ text: message }]
+        }
+      ],
       config: {
         systemInstruction:
           `You are Gemini, an AI assistant powered by Google.
@@ -110,7 +161,7 @@ Answer in the user's language.`
     });
 
   } catch (error) {
-    console.error("Gemini error:", error.message);
+    console.error("Chat error:", error.message);
 
     res.status(500).json({
       error: "AI could not generate a response. Try again."
@@ -121,5 +172,5 @@ Answer in the user's language.`
 const PORT = process.env.PORT || 3000;
 
 app.listen(PORT, () => {
-  console.log("OpenAI server running on port " + PORT);
+  console.log("Protected OpenAI Workspace server running.");
 });
