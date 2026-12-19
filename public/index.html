@@ -939,4 +939,326 @@ async function sendMessage() {
       changeModel(option.value);
       addMessage("model","Модель изменена на " + option.textContent);
     } else {
-      addMessage("mo
+      
+      addMessage("model","Такая модель не найдена. Используй список моделей.");
+    }
+
+    input.value = "";
+    return;
+  }
+
+  if (!currentChatId) createChat();
+
+  const chat = chats.find(item => item.id === currentChatId);
+
+  if (chat && chat.messages.length === 0) {
+    chat.title = message.slice(0,45);
+  }
+
+  const history = chat ? chat.messages.slice(-20).map(item => ({
+    role:item.role,
+    content:item.content
+  })) : [];
+
+  addMessage("user",message);
+
+  input.value = "";
+  input.style.height = "auto";
+
+  busy = true;
+  $("sendBtn").disabled = true;
+  showTyping();
+
+  try {
+    const {data:sessionData} = await supabase.auth.getSession();
+    const token = sessionData.session?.access_token;
+
+    if (!token) throw new Error("Сессия истекла. Войди снова.");
+
+    const response = await fetch(API + "/api/chat",{
+      method:"POST",
+      headers:{
+        "Content-Type":"application/json",
+        "Authorization":"Bearer " + token
+      },
+      body:JSON.stringify({
+        message,
+        history,
+        model:$("modelSelect").value
+      })
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.error || data.message || "Ошибка сервера");
+    }
+
+    $("typingIndicator")?.remove();
+    addMessage("model",data.reply || "Сервер не вернул ответ.");
+
+  } catch(error) {
+    $("typingIndicator")?.remove();
+    addMessage("model","Ошибка: " + error.message);
+  } finally {
+    busy = false;
+    $("sendBtn").disabled = false;
+    input.focus();
+    saveChats();
+  }
+}
+
+// MODELS
+async function loadModels() {
+  try {
+    const response = await fetch("/api/models");
+    if (!response.ok) return;
+
+    const data = await response.json();
+    const models = Array.isArray(data) ? data : data.models;
+
+    if (!Array.isArray(models)) return;
+
+    const selects = [$("modelSelect"),$("settingsModel")];
+
+    selects.forEach(select => {
+      select.innerHTML = "";
+
+      models.forEach(model => {
+        const value = typeof model === "string" ? model : model.id || model.name;
+        const label = typeof model === "string" ? model : model.name || model.id;
+
+        if (!value) return;
+
+        const option = document.createElement("option");
+        option.value = value;
+        option.textContent = label;
+        select.appendChild(option);
+      });
+    });
+
+    const defaultModel = data.defaultModel || models[0];
+    const defaultValue = typeof defaultModel === "string"
+      ? defaultModel
+      : defaultModel.id;
+
+    if (defaultValue) changeModel(defaultValue);
+
+  } catch(error) {
+    console.error("Models:",error);
+  }
+}
+
+function changeModel(value) {
+  $("modelSelect").value = value;
+  $("settingsModel").value = value;
+}
+
+// AUTH
+function openAuth() {
+  closeModal("accountModal");
+  authMode = "login";
+  updateAuthMode();
+  openModal("authModal");
+}
+
+function toggleAuthMode() {
+  authMode = authMode === "login" ? "register" : "login";
+  updateAuthMode();
+}
+
+function updateAuthMode() {
+  $("authTitle").textContent =
+    authMode === "login" ? "Вход в аккаунт" : "Создание аккаунта";
+
+  $("authDescription").textContent =
+    authMode === "login"
+      ? "Войди, чтобы пользоваться AI Workspace."
+      : "Создай аккаунт для доступа к рабочему пространству.";
+
+  $("authSwitch").textContent =
+    authMode === "login" ? "Создать аккаунт" : "Уже есть аккаунт? Войти";
+
+  $("authStatus").textContent = "";
+}
+
+async function submitAuth() {
+  const email = $("authEmail").value.trim();
+  const password = $("authPassword").value;
+
+  if (!email || !password) {
+    $("authStatus").textContent = "Заполни оба поля.";
+    return;
+  }
+
+  $("authStatus").textContent = "Подключение...";
+
+  try {
+    let result;
+
+    if (authMode === "register") {
+      result = await supabase.auth.signUp({email,password});
+    } else {
+      result = await supabase.auth.signInWithPassword({email,password});
+    }
+
+    if (result.error) throw result.error;
+
+    if (authMode === "register" && !result.data.session) {
+      $("authStatus").textContent =
+        "Аккаунт создан. Проверь почту, если требуется подтверждение.";
+      return;
+    }
+
+    $("authStatus").textContent = "Готово!";
+    await loadAccount();
+    setTimeout(() => closeModal("authModal"),500);
+
+  } catch(error) {
+    $("authStatus").textContent = error.message;
+  }
+}
+
+async function logout() {
+  await supabase.auth.signOut();
+  currentUser = null;
+  currentProfile = null;
+  chats = [];
+  currentChatId = null;
+
+  updateAccountUI();
+  newChat();
+  closeModal("accountModal");
+}
+
+async function loadAccount() {
+  const {data} = await supabase.auth.getSession();
+  currentUser = data.session?.user || null;
+
+  if (!currentUser) {
+    currentProfile = null;
+    updateAccountUI();
+    return;
+  }
+
+  try {
+    const response = await fetch("/api/account",{
+      headers:{
+        "Authorization":"Bearer " + data.session.access_token
+      }
+    });
+
+    const result = await response.json();
+
+    if (response.ok) {
+      currentProfile = result;
+    } else {
+      currentProfile = null;
+      console.error(result);
+    }
+  } catch(error) {
+    console.error("Account:",error);
+  }
+
+  updateAccountUI();
+  loadChats();
+  checkAdmin();
+}
+
+function updateAccountUI() {
+  const email = currentUser?.email || "Гость";
+
+  $("accountName").textContent = email;
+  $("accountStatus").textContent = currentUser ? "В сети" : "Не выполнен вход";
+  $("avatar").textContent = email[0].toUpperCase();
+
+  $("profileEmail").textContent = email;
+  $("profileRole").textContent = currentProfile
+    ? "Роль: " + currentProfile.role
+    : "";
+
+  $("loginButton").style.display = currentUser ? "none" : "block";
+  $("logoutButton").style.display = currentUser ? "block" : "none";
+}
+
+function openAccount() {
+  updateAccountUI();
+  openModal("accountModal");
+}
+
+async function checkAdmin() {
+  if (!currentUser) {
+    $("adminNav").style.display = "none";
+    return;
+  }
+
+  try {
+    const {data} = await supabase.auth.getSession();
+
+    const response = await fetch("/api/admin/check",{
+      headers:{
+        "Authorization":"Bearer " + data.session.access_token
+      }
+    });
+
+    const result = await response.json();
+
+    $("adminNav").style.display =
+      response.ok && result.admin ? "flex" : "none";
+
+  } catch(error) {
+    $("adminNav").style.display = "none";
+  }
+}
+
+async function openAdmin() {
+  openModal("adminModal");
+  $("adminContent").textContent = "Проверка доступа...";
+
+  try {
+    const {data} = await supabase.auth.getSession();
+
+    const response = await fetch("/api/admin/check",{
+      headers:{
+        "Authorization":"Bearer " + data.session.access_token
+      }
+    });
+
+    const result = await response.json();
+
+    if (!response.ok || !result.admin) {
+      throw new Error("Нет доступа.");
+    }
+
+    $("adminContent").innerHTML =
+      "<p>Статус: администратор</p><p>Доступ к панели подтверждён.</p>";
+
+  } catch(error) {
+    $("adminContent").textContent = error.message;
+  }
+}
+
+function clearAllChats() {
+  if (!confirm("Удалить всю локальную историю чатов?")) return;
+
+  chats = [];
+  saveChats();
+  newChat();
+  renderHistory();
+}
+
+// START
+async function init() {
+  await loadModels();
+  await loadAccount();
+
+  supabase.auth.onAuthStateChange(() => {
+    setTimeout(loadAccount,0);
+  });
+}
+
+init();
+</script>
+</body>
+</html>
+
