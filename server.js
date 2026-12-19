@@ -12,9 +12,42 @@ const ai = new GoogleGenAI({
   apiKey: process.env.GEMINI_API_KEY
 });
 
+const MODELS = [
+  {
+    id: "gemini-3.5-flash-lite",
+    name: "Gemini 3.5 Flash-Lite"
+  },
+  {
+    id: "gemini-3.5-flash",
+    name: "Gemini 3.5 Flash"
+  },
+  {
+    id: "gemini-3.8-flash",
+    name: "Gemini 3.8 Flash"
+  },
+  {
+    id: "gemini-3.1-flash-lite",
+    name: "Gemini 3.1 Flash-Lite"
+  }
+];
+
+const DEFAULT_MODEL = "gemini-3.5-flash-lite";
+
+// Список доступных моделей
+app.get("/api/models", (req, res) => {
+  res.json({
+    models: MODELS,
+    defaultModel: DEFAULT_MODEL
+  });
+});
+
 app.post("/api/chat", async (req, res) => {
   try {
-    const { message, history = [] } = req.body;
+    const {
+      message,
+      history = [],
+      model = DEFAULT_MODEL
+    } = req.body;
 
     if (!process.env.GEMINI_API_KEY) {
       return res.status(500).json({
@@ -28,29 +61,52 @@ app.post("/api/chat", async (req, res) => {
       });
     }
 
+    // Проверяем выбранную модель
+    const selectedModel = MODELS.find(
+      item => item.id === model
+    );
+
+    if (!selectedModel) {
+      return res.status(400).json({
+        error: "Unsupported model."
+      });
+    }
+
+    const safeHistory = Array.isArray(history)
+      ? history.slice(-20)
+      : [];
+
     const contents = [
-      ...history.slice(-20).map(item => ({
+      ...safeHistory.map(item => ({
         role: item.role === "model" ? "model" : "user",
-        parts: [{ text: String(item.text).slice(0, 4000) }]
+        parts: [{
+          text: String(item.text || "").slice(0, 4000)
+        }]
       })),
       {
         role: "user",
-        parts: [{ text: message.slice(0, 4000) }]
+        parts: [{
+          text: message.slice(0, 4000)
+        }]
       }
     ];
 
     const response = await ai.models.generateContent({
-      model: "gemini-3.5-flash-lite",
+      model: selectedModel.id,
       contents,
       config: {
         systemInstruction:
-  "You are Gemini 3.5 Flash Lite, an AI assistant powered by Google. If asked which model you are, honestly answer: Gemini 3.5 Flash Lite. Never claim to be GPT or OpenAI. Answer in the user's language."
-          
+          `You are Gemini, an AI assistant powered by Google.
+Your selected model is ${selectedModel.name}.
+If asked which model you are, answer honestly.
+Never claim to be GPT or OpenAI.
+Answer in the user's language.`
       }
     });
 
     res.json({
-      reply: response.text || "No response generated."
+      reply: response.text || "No response generated.",
+      model: selectedModel.id
     });
 
   } catch (error) {
