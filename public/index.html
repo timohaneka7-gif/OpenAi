@@ -4,460 +4,939 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>OpenAI Workspace</title>
+<meta name="theme-color" content="#101312">
+<title>OpenAI — AI Workspace</title>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <style>
+:root {
+  --bg:#101312;
+  --panel:#171c1a;
+  --panel2:#1d2421;
+  --border:#2b3430;
+  --text:#f2f5f3;
+  --muted:#929d96;
+  --accent:#83e6b0;
+  --accent-dark:#173b2b;
+}
+
 * {box-sizing:border-box;margin:0;padding:0}
 
 body {
-  background:#111;color:#eee;
-  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
-  height:100dvh;display:flex;overflow:hidden;
+  background:var(--bg);
+  color:var(--text);
+  font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  height:100dvh;
+  overflow:hidden;
 }
 
-button {cursor:pointer;font:inherit}
+button,input,textarea,select {font:inherit}
+button {cursor:pointer}
+
+.app {
+  display:flex;
+  height:100dvh;
+  width:100%;
+}
 
 .sidebar {
-  width:270px;flex-shrink:0;background:#181818;
-  border-right:1px solid #292929;padding:20px 14px;
-  display:flex;flex-direction:column;transition:.25s;
+  width:255px;
+  flex-shrink:0;
+  background:#141917;
+  border-right:1px solid var(--border);
+  padding:18px 13px;
+  display:flex;
+  flex-direction:column;
+  transition:.25s;
+  z-index:10;
 }
 
-.sidebar-top {
-  display:flex;align-items:center;justify-content:space-between;
-  margin-bottom:30px;padding:0 10px;
+.brand {
+  display:flex;
+  align-items:center;
+  gap:10px;
+  padding:5px 8px 22px;
+  font-size:19px;
+  font-weight:700;
 }
 
-.logo {font-size:23px;font-weight:750}
-.close-sidebar {
-  background:transparent;color:#aaa;border:0;
-  font-size:24px;display:none;
+.logo {
+  width:34px;
+  height:34px;
+  display:grid;
+  place-items:center;
+  border-radius:11px;
+  background:var(--accent-dark);
+  color:var(--accent);
+  font-size:20px;
 }
 
 .new-chat {
-  width:100%;padding:13px;border:0;background:#292929;
-  color:white;border-radius:12px;text-align:left;margin-bottom:25px;
+  width:100%;
+  border:1px solid #3b5145;
+  background:#1b2921;
+  color:var(--accent);
+  padding:12px;
+  border-radius:12px;
+  text-align:left;
+  margin-bottom:22px;
 }
 
-.chat-list {flex:1;overflow-y:auto}
-.section-title {color:#858585;font-size:13px;padding:10px}
-
-.chat-item {
-  display:flex;align-items:center;gap:5px;
-  padding:11px 9px;border-radius:10px;margin:3px 0;
-}
-.chat-item.active {background:#303030}
-.chat-item:hover {background:#292929}
-
-.chat-name {
-  flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;
-  white-space:nowrap;border:0;background:transparent;
-  color:#ddd;text-align:left;font-size:14px;
+.nav-label {
+  color:var(--muted);
+  font-size:11px;
+  text-transform:uppercase;
+  letter-spacing:1px;
+  padding:0 10px 9px;
 }
 
-.chat-action {
-  background:transparent;color:#aaa;border:0;
-  padding:4px;font-size:15px;
+.nav-btn {
+  width:100%;
+  display:flex;
+  align-items:center;
+  gap:11px;
+  color:#c2ccc6;
+  border:0;
+  background:transparent;
+  padding:11px;
+  border-radius:10px;
+  text-align:left;
+  margin-bottom:3px;
 }
 
-.profile {
-  border-top:1px solid #303030;
-  padding:17px 10px 5px;color:#ccc;font-size:14px;
+.nav-btn:hover,.nav-btn.active {
+  background:var(--panel2);
+  color:white;
 }
 
-.main {flex:1;display:flex;flex-direction:column;min-width:0}
-
-.header {
-  min-height:65px;padding:0 20px;border-bottom:1px solid #292929;
-  display:flex;align-items:center;gap:15px;
+.sidebar-bottom {
+  margin-top:auto;
+  border-top:1px solid var(--border);
+  padding-top:12px;
 }
 
-.menu-button {
-  background:transparent;color:white;border:0;font-size:22px;
+.account-btn {
+  width:100%;
+  display:flex;
+  align-items:center;
+  gap:10px;
+  padding:10px;
+  border:0;
+  background:transparent;
+  color:var(--text);
+  text-align:left;
+  border-radius:10px;
 }
 
-#headerTitle {font-weight:600}
+.avatar {
+  width:34px;
+  height:34px;
+  border-radius:50%;
+  display:grid;
+  place-items:center;
+  background:var(--accent-dark);
+  color:var(--accent);
+  font-weight:700;
+}
+
+.main {
+  flex:1;
+  min-width:0;
+  display:flex;
+  flex-direction:column;
+}
+
+.topbar {
+  height:62px;
+  border-bottom:1px solid var(--border);
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  padding:0 22px;
+}
+
+.top-left {
+  display:flex;
+  align-items:center;
+  gap:12px;
+}
+
+.topbar-title {font-weight:600}
 
 .model-select {
-  margin-left:auto;
+  background:var(--panel);
+  border:1px solid var(--border);
+  color:var(--text);
+  padding:8px 11px;
+  border-radius:9px;
   max-width:190px;
-  background:#252525;color:#eee;
-  border:1px solid #414141;border-radius:10px;
-  padding:9px 10px;font-size:12px;
-  outline:none;
 }
 
-#messages {
-  flex:1;overflow-y:auto;padding:25px 20px;
-  width:100%;max-width:850px;margin:auto;
+.menu-btn {
+  display:none;
+  background:transparent;
+  border:0;
+  color:white;
+  font-size:22px;
+}
+
+.workspace {
+  flex:1;
+  min-height:0;
+  display:flex;
+  flex-direction:column;
+  overflow:hidden;
+}
+
+.welcome {
+  flex:1;
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  align-items:center;
+  text-align:center;
+  padding:25px;
+}
+
+.welcome-logo {
+  width:58px;
+  height:58px;
+  border-radius:19px;
+  background:var(--accent-dark);
+  color:var(--accent);
+  display:grid;
+  place-items:center;
+  font-size:30px;
+  margin-bottom:22px;
+}
+
+.welcome h1 {
+  font-size:clamp(27px,5vw,42px);
+  letter-spacing:-1.5px;
+  margin-bottom:12px;
+}
+
+.welcome p {
+  color:var(--muted);
+  font-size:14px;
+  margin-bottom:27px;
+}
+
+.suggestions {
+  display:flex;
+  flex-wrap:wrap;
+  justify-content:center;
+  gap:9px;
+  max-width:650px;
+}
+
+.suggestion {
+  background:var(--panel);
+  color:#cbd5cf;
+  border:1px solid var(--border);
+  border-radius:12px;
+  padding:11px 14px;
+  font-size:13px;
+}
+
+.suggestion:hover {
+  border-color:var(--accent);
+  color:var(--accent);
+}
+
+.messages {
+  flex:1;
+  overflow-y:auto;
+  padding:25px 18px 35px;
+  display:none;
 }
 
 .message {
-  padding:14px 17px;border-radius:17px;margin:13px 0;
-  max-width:85%;line-height:1.6;white-space:pre-wrap;
+  max-width:790px;
+  margin:0 auto 24px;
+  display:flex;
+  gap:13px;
+  animation:appear .25s ease;
+}
+
+@keyframes appear {
+  from {opacity:0;transform:translateY(8px)}
+  to {opacity:1;transform:translateY(0)}
+}
+
+.message-avatar {
+  width:31px;
+  height:31px;
+  flex-shrink:0;
+  border-radius:10px;
+  display:grid;
+  place-items:center;
+  background:var(--panel2);
+  color:var(--accent);
+  font-size:13px;
+}
+
+.message.user .message-avatar {
+  background:#29352e;
+  color:white;
+}
+
+.message-content {
+  min-width:0;
+  flex:1;
+  line-height:1.7;
+  font-size:14px;
   overflow-wrap:anywhere;
 }
-.user {
-  background:#087f69;color:white;margin-left:auto;width:fit-content;
-}
-.ai {background:#222;border:1px solid #333}
 
-.bottom {padding:15px;display:flex;justify-content:center}
-
-.input-area {
-  width:min(750px,100%);display:flex;background:#252525;
-  border:1px solid #383838;border-radius:20px;padding:9px;gap:10px;
-}
-
-input {
-  flex:1;min-width:0;border:0;outline:0;padding:10px;
-  font-size:15px;background:transparent;color:white;
+.message-content pre {
+  background:#090d0b;
+  border:1px solid var(--border);
+  border-radius:10px;
+  padding:14px;
+  overflow-x:auto;
+  margin:10px 0;
+  white-space:pre-wrap;
 }
 
-#send {
-  background:#08a887;color:white;border:0;
-  border-radius:13px;padding:10px 19px;
+.message-content code {
+  background:#252e29;
+  padding:2px 5px;
+  border-radius:5px;
 }
-#send:disabled {opacity:.5}
 
-.empty {text-align:center;color:#777;margin-top:35vh}
-.hidden {display:none!important}
+.message-content pre code {
+  background:transparent;
+  padding:0;
+}
 
-@media(max-width:650px) {
+.message-content p {margin-bottom:9px}
+
+.message-actions {
+  display:flex;
+  gap:8px;
+  margin-top:8px;
+}
+
+.message-actions button {
+  border:0;
+  background:transparent;
+  color:var(--muted);
+  font-size:12px;
+}
+
+.message-actions button:hover {color:var(--accent)}
+
+.typing {
+  color:var(--muted);
+  font-size:13px;
+  animation:pulse 1s infinite alternate;
+}
+
+@keyframes pulse {to {opacity:.4}}
+
+.composer-area {
+  padding:12px 18px 20px;
+  width:100%;
+  max-width:850px;
+  margin:0 auto;
+}
+
+.composer {
+  background:var(--panel);
+  border:1px solid #34423a;
+  border-radius:17px;
+  padding:12px;
+  display:flex;
+  align-items:flex-end;
+  gap:10px;
+  transition:.2s;
+}
+
+.composer:focus-within {
+  border-color:#6dcf98;
+  box-shadow:0 0 0 3px #83e6b012;
+}
+
+#prompt {
+  flex:1;
+  min-width:0;
+  max-height:150px;
+  resize:none;
+  background:transparent;
+  color:var(--text);
+  border:0;
+  outline:0;
+  padding:7px;
+  font-size:14px;
+}
+
+#prompt::placeholder {color:#7d8982}
+
+.send-btn {
+  width:38px;
+  height:38px;
+  flex-shrink:0;
+  border:0;
+  border-radius:11px;
+  background:var(--accent);
+  color:#102017;
+  font-size:18px;
+  font-weight:700;
+}
+
+.send-btn:disabled {opacity:.4;cursor:not-allowed}
+
+.disclaimer {
+  text-align:center;
+  color:#737f77;
+  font-size:10px;
+  margin-top:10px;
+}
+
+.history-list {
+  padding:12px;
+  overflow-y:auto;
+}
+
+.history-item {
+  width:100%;
+  display:block;
+  padding:11px;
+  margin-bottom:5px;
+  text-align:left;
+  color:#cbd5cf;
+  background:transparent;
+  border:0;
+  border-radius:9px;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+}
+
+.history-item:hover {background:var(--panel2)}
+
+.overlay {
+  position:fixed;
+  inset:0;
+  z-index:30;
+  background:#0009;
+  display:none;
+  align-items:center;
+  justify-content:center;
+  padding:15px;
+}
+
+.modal {
+  width:100%;
+  max-width:410px;
+  background:#1a211e;
+  border:1px solid var(--border);
+  border-radius:18px;
+  padding:23px;
+  box-shadow:0 20px 80px #0008;
+  animation:appear .2s ease;
+}
+
+.modal h2 {font-size:20px;margin-bottom:8px}
+.modal p {color:var(--muted);font-size:13px;margin-bottom:18px}
+
+.modal input {
+  width:100%;
+  background:#101613;
+  color:white;
+  border:1px solid var(--border);
+  border-radius:10px;
+  padding:12px;
+  margin-bottom:10px;
+  outline:none;
+}
+
+.modal input:focus {border-color:var(--accent)}
+
+.primary-btn {
+  width:100%;
+  padding:12px;
+  border:0;
+  border-radius:10px;
+  background:var(--accent);
+  color:#102017;
+  font-weight:700;
+  margin-top:5px;
+}
+
+.secondary-btn {
+  width:100%;
+  padding:11px;
+  background:transparent;
+  color:var(--muted);
+  border:1px solid var(--border);
+  border-radius:10px;
+  margin-top:9px;
+}
+
+.modal-close {
+  float:right;
+  background:transparent;
+  color:var(--muted);
+  border:0;
+  font-size:20px;
+}
+
+.status {
+  font-size:12px;
+  color:var(--muted);
+  margin-top:12px;
+  min-height:16px;
+}
+
+.page-panel {
+  display:none;
+  padding:25px;
+  overflow:auto;
+}
+
+.page-panel h2 {margin-bottom:15px}
+.page-panel p {color:var(--muted);font-size:14px;margin-bottom:12px}
+
+.setting-row {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:15px;
+  padding:15px 0;
+  border-bottom:1px solid var(--border);
+}
+
+.setting-row select {
+  background:var(--panel);
+  color:white;
+  border:1px solid var(--border);
+  padding:8px;
+  border-radius:8px;
+}
+
+@media(max-width:700px) {
   .sidebar {
-    position:fixed;z-index:5;top:0;bottom:0;left:0;
-    width:270px;transform:translateX(-100%);
+    position:fixed;
+    left:-270px;
+    top:0;
+    bottom:0;
+    height:100dvh;
+    box-shadow:10px 0 40px #0005;
   }
-  .sidebar.open {transform:translateX(0)}
-  .close-sidebar {display:block}
-  .header {min-height:58px;padding:0 12px;gap:10px}
-  .model-select {max-width:145px;padding:8px 5px}
-  #headerTitle {font-size:13px}
-  #messages {padding:15px}
-  .message {max-width:95%}
+  .sidebar.open {left:0}
+  .menu-btn {display:block}
+  .topbar {padding:0 13px}
+  .topbar-title {font-size:14px}
+  .model-select {max-width:145px;font-size:11px}
+  .welcome {padding:18px}
+  .welcome h1 {font-size:29px}
+  .composer-area {padding:10px 11px 15px}
+  .messages {padding:18px 12px}
 }
 </style>
 </head>
 
 <body>
+<div class="app">
 
 <aside class="sidebar" id="sidebar">
-  <div class="sidebar-top">
-    <div class="logo">OpenAI.</div>
-    <button class="close-sidebar" onclick="closeSidebar()">×</button>
+  <div class="brand">
+    <div class="logo">✳</div>
+    <span>OpenAI Workspace</span>
   </div>
 
-  <button class="new-chat" onclick="newChat()">+ Новый чат</button>
+  <button class="new-chat" onclick="newChat()">＋ Новый чат</button>
 
-  <div class="chat-list" id="chatList"></div>
-  <div class="profile">● Тимоха</div>
+  <div class="nav-label">Рабочее пространство</div>
+
+  <button class="nav-btn active" onclick="showPage('home',this)">⌂ Главная</button>
+  <button class="nav-btn" onclick="showPage('history',this)">◷ История чатов</button>
+  <button class="nav-btn" onclick="showPage('settings',this)">⚙ Настройки</button>
+  <button class="nav-btn" id="adminNav" style="display:none" onclick="openAdmin()">♙ Администратор</button>
+
+  <div class="sidebar-bottom">
+    <button class="account-btn" onclick="openAccount()">
+      <div class="avatar" id="avatar">?</div>
+      <div style="min-width:0">
+        <div id="accountName" style="font-size:13px">Гость</div>
+        <div id="accountStatus" style="font-size:11px;color:var(--muted)">Не выполнен вход</div>
+      </div>
+    </button>
+  </div>
 </aside>
 
 <main class="main">
-  <header class="header">
-    <button class="menu-button" onclick="toggleSidebar()">☰</button>
-    <span id="headerTitle">AI Workspace</span>
+  <header class="topbar">
+    <div class="top-left">
+      <button class="menu-btn" onclick="toggleSidebar()">☰</button>
+      <div class="topbar-title">AI Workspace</div>
+    </div>
 
-    <select class="model-select" id="modelSelect" aria-label="Выбор модели">
-      <option value="gemini-3.5-flash-lite">Gemini 3.5 Flash-Lite</option>
-      <option value="gemini-3.5-flash">Gemini 3.5 Flash</option>
-      <option value="gemini-3.8-flash">Gemini 3.8 Flash</option>
-      <option value="gemini-3.1-flash-lite">Gemini 3.1 Flash-Lite</option>
+    <select class="model-select" id="modelSelect" title="Модель">
+      <option value="gemini-3.5-flash-lite">Gemini Flash Lite</option>
     </select>
   </header>
 
-  <div id="messages">
-    <div class="empty">Чем займёмся сегодня?</div>
-  </div>
+  <section class="workspace" id="homePage">
+    <div class="welcome" id="welcome">
+      <div class="welcome-logo">✳</div>
+      <h1>Что будем создавать?</h1>
+      <p>Твоё пространство для идей, проектов и искусственного интеллекта.</p>
 
-  <div class="bottom">
-    <div class="input-area">
-      <input id="prompt" placeholder="Напишите сообщение...">
-      <button id="send" onclick="sendMessage()">↑</button>
+      <div class="suggestions">
+        <button class="suggestion" onclick="useSuggestion('Напиши план моего проекта')">Создать проект</button>
+        <button class="suggestion" onclick="useSuggestion('Объясни сложную тему простыми словами')">Изучить тему</button>
+        <button class="suggestion" onclick="useSuggestion('Помоги написать код')">Написать код</button>
+      </div>
     </div>
-  </div>
+
+    <div class="messages" id="messages"></div>
+
+    <div class="composer-area">
+      <div class="composer">
+        <textarea id="prompt" rows="1" placeholder="Спроси что-нибудь..." onkeydown="handleKey(event)" oninput="resizePrompt(this)"></textarea>
+        <button class="send-btn" id="sendBtn" onclick="sendMessage()">↑</button>
+      </div>
+      <div class="disclaimer">AI может ошибаться. Проверяй важную информацию.</div>
+    </div>
+  </section>
+
+  <section class="page-panel" id="historyPage">
+    <h2>История чатов</h2>
+    <p>Твои сохранённые разговоры на этом устройстве.</p>
+    <div class="history-list" id="historyList"></div>
+  </section>
+
+  <section class="page-panel" id="settingsPage">
+    <h2>Настройки</h2>
+    <p>Настрой своё рабочее пространство.</p>
+
+    <div class="setting-row">
+      <span>Модель AI</span>
+      <select id="settingsModel" onchange="changeModel(this.value)">
+        <option value="gemini-3.5-flash-lite">Gemini Flash Lite</option>
+      </select>
+    </div>
+
+    <div class="setting-row">
+      <span>Очистить историю</span>
+      <button class="secondary-btn" style="width:auto;margin:0" onclick="clearAllChats()">Очистить</button>
+    </div>
+
+    <div class="setting-row">
+      <span>Аккаунт</span>
+      <button class="secondary-btn" style="width:auto;margin:0" onclick="openAccount()">Открыть</button>
+    </div>
+  </section>
 </main>
+</div>
+
+<!-- AUTH MODAL -->
+<div class="overlay" id="authModal">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal('authModal')">×</button>
+    <h2 id="authTitle">Вход в аккаунт</h2>
+    <p id="authDescription">Войди, чтобы пользоваться AI Workspace.</p>
+
+    <input id="authEmail" type="email" placeholder="Электронная почта">
+    <input id="authPassword" type="password" placeholder="Пароль">
+
+    <button class="primary-btn" onclick="submitAuth()">Продолжить</button>
+    <button class="secondary-btn" onclick="toggleAuthMode()" id="authSwitch">Создать аккаунт</button>
+    <div class="status" id="authStatus"></div>
+  </div>
+</div>
+
+<!-- ACCOUNT MODAL -->
+<div class="overlay" id="accountModal">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal('accountModal')">×</button>
+    <h2>Аккаунт</h2>
+    <p id="profileEmail">Не выполнен вход</p>
+    <p id="profileRole"></p>
+    <button class="primary-btn" id="loginButton" onclick="openAuth()">Войти / Регистрация</button>
+    <button class="secondary-btn" id="logoutButton" style="display:none" onclick="logout()">Выйти из аккаунта</button>
+    <div class="status" id="profileStatus"></div>
+  </div>
+</div>
+
+<!-- ADMIN MODAL -->
+<div class="overlay" id="adminModal">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal('adminModal')">×</button>
+    <h2>Панель администратора</h2>
+    <p>Управление доступом администратора.</p>
+    <div id="adminContent">Проверка прав доступа...</div>
+    <div class="status" id="adminStatus"></div>
+  </div>
+</div>
 
 <script>
-const messages = document.getElementById("messages");
-const input = document.getElementById("prompt");
-const send = document.getElementById("send");
-const chatList = document.getElementById("chatList");
-const sidebar = document.getElementById("sidebar");
-const modelSelect = document.getElementById("modelSelect");
+// SUPABASE CONFIG
+const SUPABASE_URL = "https://zxxqexcyvwdrrrayxnrn.supabase.co";
+const SUPABASE_ANON_KEY = "sb_publishable_-epmJ0AXRtQvq5L0BY0fOQ_0HjbBSbM";
 
-const STORAGE_KEY = "openai_workspace_chats";
-const DEFAULT_MODEL = "gemini-3.5-flash-lite";
+// API
+const API = "";
+const supabase = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_ANON_KEY
+);
 
+let currentUser = null;
+let currentProfile = null;
+let authMode = "login";
 let chats = [];
 let currentChatId = null;
-let history = [];
+let busy = false;
+
+const $ = id => document.getElementById(id);
+
+function escapeHTML(value) {
+  return String(value).replace(/[&<>"']/g, char => ({
+    "&":"&amp;",
+    "<":"&lt;",
+    ">":"&gt;",
+    '"':"&quot;",
+    "'":"&#039;"
+  }[char]));
+}
+
+function formatText(value) {
+  let text = escapeHTML(value);
+
+  text = text.replace(/```([\s\S]*?)```/g, (_, code) =>
+    "<pre><code>" + code.trim() + "</code></pre>"
+  );
+
+  text = text.replace(/`([^`]+)`/g, "<code>$1</code>");
+  text = text.replace(/\*\*(.*?)\*\*/g, "<strong>$1</strong>");
+  text = text.replace(/\*(.*?)\*/g, "<em>$1</em>");
+  text = text.replace(/\n/g, "<br>");
+
+  return text;
+}
+
+function openModal(id) {
+  $(id).style.display = "flex";
+}
+
+function closeModal(id) {
+  $(id).style.display = "none";
+}
+
+function toggleSidebar() {
+  $("sidebar").classList.toggle("open");
+}
+
+function useSuggestion(text) {
+  $("prompt").value = text;
+  sendMessage();
+}
+
+function handleKey(event) {
+  if (event.key === "Enter" && !event.shiftKey) {
+    event.preventDefault();
+    sendMessage();
+  }
+}
+
+function resizePrompt(element) {
+  element.style.height = "auto";
+  element.style.height = Math.min(element.scrollHeight,150) + "px";
+}
+
+function showPage(page, button) {
+  $("homePage").style.display = page === "home" ? "flex" : "none";
+  $("historyPage").style.display = page === "history" ? "block" : "none";
+  $("settingsPage").style.display = page === "settings" ? "block" : "none";
+
+  document.querySelectorAll(".nav-btn").forEach(item =>
+    item.classList.remove("active")
+  );
+
+  if (button) button.classList.add("active");
+
+  if (page === "history") renderHistory();
+
+  $("sidebar").classList.remove("open");
+}
+
+function newChat() {
+  currentChatId = null;
+  $("messages").innerHTML = "";
+  $("messages").style.display = "none";
+  $("welcome").style.display = "flex";
+  $("prompt").value = "";
+  showPage("home",document.querySelector(".nav-btn"));
+}
+
+function createChat() {
+  currentChatId = Date.now().toString();
+  chats.unshift({
+    id:currentChatId,
+    title:"Новый чат",
+    messages:[],
+    date:new Date().toISOString()
+  });
+  saveChats();
+}
+
+function saveChats() {
+  if (!currentUser) return;
+
+  localStorage.setItem(
+    "ow_chats_" + currentUser.id,
+    JSON.stringify(chats)
+  );
+}
 
 function loadChats() {
-  try {
-    chats = JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
-    if (!Array.isArray(chats)) chats = [];
+  if (!currentUser) {
+    chats = [];
+    return;
+  }
 
-    chats.forEach(chat => {
-      if (!chat.model) chat.model = DEFAULT_MODEL;
-    });
+  try {
+    chats = JSON.parse(
+      localStorage.getItem("ow_chats_" + currentUser.id) || "[]"
+    );
   } catch {
     chats = [];
   }
 }
 
-function saveChats() {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(chats));
-  renderChatList();
-}
+function renderHistory() {
+  const list = $("historyList");
+  list.innerHTML = "";
 
-function getCurrentChat() {
-  return chats.find(chat => chat.id === currentChatId);
-}
-
-function createChat() {
-  const chat = {
-    id: Date.now().toString(),
-    title: "Новый чат",
-    updatedAt: Date.now(),
-    model: DEFAULT_MODEL,
-    messages: []
-  };
-
-  chats.unshift(chat);
-  currentChatId = chat.id;
-  history = [];
-
-  modelSelect.value = chat.model;
-  messages.innerHTML = '<div class="empty">Чем займёмся сегодня?</div>';
-
-  saveChats();
-  closeSidebar();
-}
-
-function newChat() {
-  createChat();
-}
-
-function renderChatList() {
-  chatList.innerHTML = "";
-
-  const groups = {
-    "Сегодня": [],
-    "Вчера": [],
-    "Ранее": []
-  };
-
-  const now = new Date();
-
-  chats.sort((a,b) => b.updatedAt - a.updatedAt);
+  if (!chats.length) {
+    list.innerHTML = "<p>Пока нет сохранённых чатов.</p>";
+    return;
+  }
 
   chats.forEach(chat => {
-    const date = new Date(chat.updatedAt);
-    const today = date.toDateString() === now.toDateString();
-
-    const yesterday = new Date(now);
-    yesterday.setDate(now.getDate() - 1);
-
-    if (today) groups["Сегодня"].push(chat);
-    else if (date.toDateString() === yesterday.toDateString())
-      groups["Вчера"].push(chat);
-    else groups["Ранее"].push(chat);
-  });
-
-  Object.entries(groups).forEach(([name,items]) => {
-    if (!items.length) return;
-
-    const title = document.createElement("div");
-    title.className = "section-title";
-    title.textContent = name;
-    chatList.appendChild(title);
-
-    items.forEach(chat => {
-      const item = document.createElement("div");
-      item.className = "chat-item" +
-        (chat.id === currentChatId ? " active" : "");
-
-      const open = document.createElement("button");
-      open.className = "chat-name";
-      open.textContent = chat.title;
-      open.onclick = () => openChat(chat.id);
-
-      const rename = document.createElement("button");
-      rename.className = "chat-action";
-      rename.textContent = "✎";
-      rename.title = "Переименовать";
-      rename.onclick = () => renameChat(chat.id);
-
-      const remove = document.createElement("button");
-      remove.className = "chat-action";
-      remove.textContent = "×";
-      remove.title = "Удалить";
-      remove.onclick = () => deleteChat(chat.id);
-
-      item.append(open,rename,remove);
-      chatList.appendChild(item);
-    });
+    const button = document.createElement("button");
+    button.className = "history-item";
+    button.textContent = chat.title || "Новый чат";
+    button.onclick = () => openChat(chat.id);
+    list.appendChild(button);
   });
 }
 
 function openChat(id) {
-  const chat = chats.find(c => c.id === id);
+  const chat = chats.find(item => item.id === id);
   if (!chat) return;
 
   currentChatId = id;
-  history = chat.messages.map(m => ({
-    role:m.role,
-    text:m.text
-  }));
+  $("messages").innerHTML = "";
 
-  modelSelect.value = chat.model || DEFAULT_MODEL;
-  messages.innerHTML = "";
+  chat.messages.forEach(message => {
+    addMessage(message.role,message.content,false);
+  });
 
-  if (!chat.messages.length) {
-    messages.innerHTML = '<div class="empty">Чем займёмся сегодня?</div>';
-  } else {
-    chat.messages.forEach(m => addMessage(m.text,m.role));
-  }
+  $("welcome").style.display = "none";
+  $("messages").style.display = "block";
 
-  renderChatList();
-  closeSidebar();
+  showPage("home",document.querySelector(".nav-btn"));
+  $("messages").scrollTop = $("messages").scrollHeight;
 }
 
-function renameChat(id) {
-  const chat = chats.find(c => c.id === id);
-  if (!chat) return;
+function addMessage(role,content,save=true) {
+  const container = $("messages");
+  const item = document.createElement("div");
 
-  const name = prompt("Новое название чата:",chat.title);
+  item.className = "message " + role;
 
-  if (name && name.trim()) {
-    chat.title = name.trim().slice(0,70);
-    saveChats();
+  const avatar = document.createElement("div");
+  avatar.className = "message-avatar";
+  avatar.textContent = role === "user" ? "Я" : "✳";
+
+  const body = document.createElement("div");
+  body.className = "message-content";
+
+  const text = document.createElement("div");
+  text.innerHTML = formatText(content);
+  body.appendChild(text);
+
+  if (role === "model") {
+    const actions = document.createElement("div");
+    actions.className = "message-actions";
+
+    const copy = document.createElement("button");
+    copy.textContent = "Копировать";
+    copy.onclick = () => navigator.clipboard.writeText(content);
+
+    actions.appendChild(copy);
+    body.appendChild(actions);
   }
+
+  item.appendChild(avatar);
+  item.appendChild(body);
+  container.appendChild(item);
+
+  $("welcome").style.display = "none";
+  container.style.display = "block";
+
+  if (save && currentChatId) {
+    const chat = chats.find(item => item.id === currentChatId);
+    if (chat) {
+      chat.messages.push({role,content});
+      saveChats();
+    }
+  }
+
+  container.scrollTop = container.scrollHeight;
+  return item;
 }
 
-function deleteChat(id) {
-  if (!confirm("Удалить этот чат?")) return;
+function showTyping() {
+  const item = document.createElement("div");
+  item.className = "message";
+  item.id = "typingIndicator";
+  item.innerHTML =
+    '<div class="message-avatar">✳</div><div class="message-content typing">Gemini думает...</div>';
 
-  chats = chats.filter(c => c.id !== id);
-
-  if (currentChatId === id) {
-    currentChatId = null;
-    history = [];
-    modelSelect.value = DEFAULT_MODEL;
-    messages.innerHTML =
-      '<div class="empty">Чем займёмся сегодня?</div>';
-  }
-
-  saveChats();
+  $("messages").appendChild(item);
+  $("messages").scrollTop = $("messages").scrollHeight;
 }
-
-function addMessage(text,type) {
-  const div = document.createElement("div");
-  div.className = "message " + type;
-  div.textContent = text;
-  messages.appendChild(div);
-  messages.scrollTop = messages.scrollHeight;
-  return div;
-}
-
-modelSelect.addEventListener("change", () => {
-  const chat = getCurrentChat();
-
-  if (chat) {
-    chat.model = modelSelect.value;
-    chat.updatedAt = Date.now();
-    saveChats();
-  }
-});
 
 async function sendMessage() {
-  const text = input.value.trim();
-  if (!text || send.disabled) return;
+  if (busy) return;
 
-  if (!currentChatId) createChat();
+  const input = $("prompt");
+  const message = input.value.trim();
 
-  const chat = getCurrentChat();
-  if (!chat) return;
+  if (!message) return;
 
-  const selectedModel = chat.model || DEFAULT_MODEL;
-  input.value = "";
-
-  if (chat.messages.length === 0) {
-    chat.title = text.slice(0,45);
+  if (!currentUser) {
+    openAuth();
+    $("authStatus").textContent = "Войди в аккаунт, чтобы отправлять сообщения.";
+    return;
   }
 
-  const userMessage = {role:"user",text:text};
-
-  chat.messages.push(userMessage);
-  history.push(userMessage);
-
-  addMessage(text,"user");
-
-  chat.updatedAt = Date.now();
-  saveChats();
-
-  send.disabled = true;
-  const loading = addMessage("Думаю...","ai");
-
-  try {
-    const response = await fetch("/api/chat", {
-      method:"POST",
-      headers:{"Content-Type":"application/json"},
-      body:JSON.stringify({
-        message:text,
-        history:history.slice(0,-1),
-        model:selectedModel
-      })
-    });
-
-    const data = await response.json();
-
-    if (!response.ok) {
-      throw new Error(data.error || "Server error");
-    }
-
-    loading.textContent = data.reply;
-
-    const answer = {
-      role:"model",
-      text:data.reply
-    };
-
-    history.push(answer);
-    chat.messages.push(answer);
-    chat.updatedAt = Date.now();
-
-    saveChats();
-
-  } catch(error) {
-    loading.textContent = "Ошибка: " + error.message;
+  if (message === "/clear") {
+    newChat();
+    return;
   }
 
-  send.disabled = false;
-  input.focus();
-  messages.scrollTop = messages.scrollHeight;
-}
+  if (message === "/model") {
+    addMessage("model","Текущая модель: " + $("modelSelect").value);
+    input.value = "";
+    return;
+  }
 
-function toggleSidebar() {
-  sidebar.classList.toggle("open");
-}
+  if (message.startsWith("/model ")) {
+    const name = message.slice(7).trim();
+    const option = [...$("modelSelect").options].find(item =>
+      item.value === name || item.textContent.toLowerCase() === name.toLowerCase()
+    );
 
-function closeSidebar() {
-  sidebar.classList.remove("open");
-}
-
-input.addEventListener("keydown",event => {
-  if (event.key === "Enter") sendMessage();
-});
-
-loadChats();
-renderChatList();
-
-if (chats.length) {
-  openChat(chats[0].id);
-}
-</script>
-
-</body>
-</html>
+    if (option) {
+      changeModel(option.value);
+      addMessage("model","Модель изменена на " + option.textContent);
+    } else {
+      addMessage("mo
