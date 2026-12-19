@@ -44,7 +44,8 @@ app.post("/api/chat", async (req, res) => {
       contents,
       config: {
         systemInstruction:
-          "You are OpenAI, a helpful AI assistant. Reply in the user's language."
+  "You are Gemini 3.5 Flash Lite, an AI assistant powered by Google. If asked which model you are, honestly answer: Gemini 3.5 Flash Lite. Never claim to be GPT or OpenAI. Answer in the user's language."
+          
       }
     });
 
