@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="ru">
 <head>
@@ -10,72 +9,149 @@
 * {box-sizing:border-box;margin:0;padding:0}
 
 body {
-  background:#f5f5f7;
-  color:#1d1d1f;
+  background:#111;
+  color:#eee;
   font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
   height:100dvh;
   display:flex;
   overflow:hidden;
 }
 
+button {cursor:pointer;font:inherit}
+
 .sidebar {
-  width:230px;
-  background:#ededf0;
-  border-right:1px solid #ddd;
+  width:270px;
+  flex-shrink:0;
+  background:#181818;
+  border-right:1px solid #292929;
   padding:20px 14px;
+  display:flex;
+  flex-direction:column;
+  transition:.25s;
 }
 
-.logo {font-size:23px;font-weight:750;margin-bottom:30px}
-
-button {cursor:pointer}
+.logo {
+  font-size:23px;
+  font-weight:750;
+  margin-bottom:30px;
+  padding:0 10px;
+}
 
 .new-chat {
   width:100%;
-  padding:12px;
+  padding:13px;
   border:0;
-  background:#1d1d1f;
+  background:#292929;
   color:white;
   border-radius:12px;
+  text-align:left;
+  margin-bottom:25px;
 }
 
-.main {flex:1;display:flex;flex-direction:column;min-width:0}
+.section-title {
+  color:#858585;
+  font-size:13px;
+  padding:10px;
+}
+
+.chat-list {
+  flex:1;
+  overflow-y:auto;
+}
+
+.chat-item {
+  display:flex;
+  align-items:center;
+  gap:5px;
+  padding:11px 9px;
+  border-radius:10px;
+  margin:3px 0;
+}
+
+.chat-item.active {background:#303030}
+.chat-item:hover {background:#292929}
+
+.chat-name {
+  flex:1;
+  min-width:0;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+  border:0;
+  background:transparent;
+  color:#ddd;
+  text-align:left;
+  font-size:14px;
+}
+
+.chat-action {
+  background:transparent;
+  color:#aaa;
+  border:0;
+  padding:4px;
+  font-size:15px;
+}
+
+.profile {
+  border-top:1px solid #303030;
+  padding:17px 10px 5px;
+  color:#ccc;
+  font-size:14px;
+}
+
+.main {
+  flex:1;
+  display:flex;
+  flex-direction:column;
+  min-width:0;
+}
 
 .header {
-  height:60px;
-  padding:20px;
-  border-bottom:1px solid #ddd;
+  height:65px;
+  padding:0 20px;
+  border-bottom:1px solid #292929;
+  display:flex;
+  align-items:center;
+  gap:15px;
   font-weight:600;
+}
+
+.menu-button {
+  background:transparent;
+  color:white;
+  border:0;
+  font-size:22px;
 }
 
 #messages {
   flex:1;
   overflow-y:auto;
-  padding:20px;
+  padding:25px 20px;
   width:100%;
   max-width:850px;
   margin:auto;
 }
 
 .message {
-  padding:13px 16px;
-  border-radius:16px;
-  margin:12px 0;
+  padding:14px 17px;
+  border-radius:17px;
+  margin:13px 0;
   max-width:85%;
-  line-height:1.5;
+  line-height:1.6;
   white-space:pre-wrap;
   overflow-wrap:anywhere;
 }
 
 .user {
-  background:#1d1d1f;
+  background:#087f69;
   color:white;
   margin-left:auto;
   width:fit-content;
 }
 
 .ai {
-  background:white;
-  border:1px solid #e5e5e5;
+  background:#222;
+  border:1px solid #333;
 }
 
 .bottom {
@@ -85,12 +161,12 @@ button {cursor:pointer}
 }
 
 .input-area {
-  width:min(700px,100%);
+  width:min(750px,100%);
   display:flex;
-  background:white;
-  border:1px solid #ddd;
-  border-radius:18px;
-  padding:10px;
+  background:#252525;
+  border:1px solid #383838;
+  border-radius:20px;
+  padding:9px;
   gap:10px;
 }
 
@@ -99,45 +175,76 @@ input {
   min-width:0;
   border:0;
   outline:0;
-  padding:8px;
+  padding:10px;
   font-size:15px;
   background:transparent;
+  color:white;
 }
 
 #send {
-  background:#1d1d1f;
+  background:#08a887;
   color:white;
   border:0;
-  border-radius:12px;
-  padding:12px 18px;
+  border-radius:13px;
+  padding:10px 19px;
 }
 
 #send:disabled {opacity:.5}
 
-@media(max-width:600px) {
-  .sidebar {width:65px;padding:15px 7px}
-  .logo {font-size:11px}
-  .new-chat {font-size:0}
-  .new-chat:after {content:"+";font-size:20px}
+.empty {
+  text-align:center;
+  color:#777;
+  margin-top:35vh;
+}
+
+.hidden {display:none!important}
+
+@media(max-width:650px) {
+  .sidebar {
+    position:fixed;
+    z-index:5;
+    top:0;
+    bottom:0;
+    left:0;
+    width:270px;
+    transform:translateX(-100%);
+  }
+
+  .sidebar.open {transform:translateX(0)}
+  .header {height:58px}
+  #messages {padding:15px}
+  .message {max-width:95%}
 }
 </style>
 </head>
 
 <body>
 
-<aside class="sidebar">
+<aside class="sidebar" id="sidebar">
   <div class="logo">OpenAI.</div>
-  <button class="new-chat" onclick="newChat()">+ New Chat</button>
+
+  <button class="new-chat" onclick="newChat()">
+    + Новый чат
+  </button>
+
+  <div class="chat-list" id="chatList"></div>
+
+  <div class="profile">● Тимоха</div>
 </aside>
 
 <main class="main">
-  <header class="header">AI Workspace · Gemini</header>
+  <header class="header">
+    <button class="menu-button" onclick="toggleSidebar()">☰</button>
+    <span id="headerTitle">AI Workspace · Gemini</span>
+  </header>
 
-  <div id="messages"></div>
+  <div id="messages">
+    <div class="empty">Чем займёмся сегодня?</div>
+  </div>
 
   <div class="bottom">
     <div class="input-area">
-      <input id="prompt" placeholder="Message OpenAI...">
+      <input id="prompt" placeholder="Напишите сообщение...">
       <button id="send" onclick="sendMessage()">↑</button>
     </div>
   </div>
@@ -147,10 +254,168 @@ input {
 const messages = document.getElementById("messages");
 const input = document.getElementById("prompt");
 const send = document.getElementById("send");
+const chatList = document.getElementById("chatList");
+const sidebar = document.getElementById("sidebar");
 
+const STORAGE_KEY = "openai_workspace_chats";
+
+let chats = [];
+let currentChatId = null;
 let history = [];
 
-function addMessage(text, type) {
+function loadChats() {
+  try {
+    chats = JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
+    if (!Array.isArray(chats)) chats = [];
+  } catch {
+    chats = [];
+  }
+}
+
+function saveChats() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(chats));
+  renderChatList();
+}
+
+function getCurrentChat() {
+  return chats.find(chat => chat.id === currentChatId);
+}
+
+function createChat() {
+  const chat = {
+    id: Date.now().toString(),
+    title: "Новый чат",
+    updatedAt: Date.now(),
+    messages: []
+  };
+
+  chats.unshift(chat);
+  currentChatId = chat.id;
+  history = [];
+
+  messages.innerHTML = '<div class="empty">Чем займёмся сегодня?</div>';
+
+  saveChats();
+  closeSidebar();
+}
+
+function newChat() {
+  createChat();
+}
+
+function renderChatList() {
+  chatList.innerHTML = "";
+
+  const groups = {
+    "Сегодня": [],
+    "Вчера": [],
+    "Ранее": []
+  };
+
+  const now = new Date();
+
+  chats.sort((a,b) => b.updatedAt - a.updatedAt);
+
+  chats.forEach(chat => {
+    const date = new Date(chat.updatedAt);
+
+    const today = date.toDateString() === now.toDateString();
+
+    const yesterday = new Date(now);
+    yesterday.setDate(now.getDate() - 1);
+
+    if (today) groups["Сегодня"].push(chat);
+    else if (date.toDateString() === yesterday.toDateString())
+      groups["Вчера"].push(chat);
+    else groups["Ранее"].push(chat);
+  });
+
+  Object.entries(groups).forEach(([name,items]) => {
+    if (!items.length) return;
+
+    const title = document.createElement("div");
+    title.className = "section-title";
+    title.textContent = name;
+    chatList.appendChild(title);
+
+    items.forEach(chat => {
+      const item = document.createElement("div");
+      item.className = "chat-item" +
+        (chat.id === currentChatId ? " active" : "");
+
+      const open = document.createElement("button");
+      open.className = "chat-name";
+      open.textContent = chat.title;
+      open.onclick = () => openChat(chat.id);
+
+      const rename = document.createElement("button");
+      rename.className = "chat-action";
+      rename.textContent = "✎";
+      rename.title = "Переименовать";
+      rename.onclick = () => renameChat(chat.id);
+
+      const remove = document.createElement("button");
+      remove.className = "chat-action";
+      remove.textContent = "×";
+      remove.title = "Удалить";
+      remove.onclick = () => deleteChat(chat.id);
+
+      item.append(open,rename,remove);
+      chatList.appendChild(item);
+    });
+  });
+}
+
+function openChat(id) {
+  const chat = chats.find(c => c.id === id);
+  if (!chat) return;
+
+  currentChatId = id;
+  history = chat.messages.map(m => ({
+    role:m.role,
+    text:m.text
+  }));
+
+  messages.innerHTML = "";
+
+  if (!chat.messages.length) {
+    messages.innerHTML = '<div class="empty">Чем займёмся сегодня?</div>';
+  } else {
+    chat.messages.forEach(m => addMessage(m.text,m.role));
+  }
+
+  renderChatList();
+  closeSidebar();
+}
+
+function renameChat(id) {
+  const chat = chats.find(c => c.id === id);
+  if (!chat) return;
+
+  const name = prompt("Новое название чата:",chat.title);
+
+  if (name && name.trim()) {
+    chat.title = name.trim().slice(0,70);
+    saveChats();
+  }
+}
+
+function deleteChat(id) {
+  if (!confirm("Удалить этот чат?")) return;
+
+  chats = chats.filter(c => c.id !== id);
+
+  if (currentChatId === id) {
+    currentChatId = null;
+    history = [];
+    messages.innerHTML =
+      '<div class="empty">Чем займёмся сегодня?</div>';
+  }
+
+  saveChats();
+}
+
+function addMessage(text,type) {
   const div = document.createElement("div");
   div.className = "message " + type;
   div.textContent = text;
@@ -163,19 +428,40 @@ async function sendMessage() {
   const text = input.value.trim();
   if (!text || send.disabled) return;
 
+  if (!currentChatId) createChat();
+
+  const chat = getCurrentChat();
+  if (!chat) return;
+
   input.value = "";
-  addMessage(text, "user");
+
+  if (chat.messages.length === 0) {
+    chat.title = text.slice(0,45);
+  }
+
+  const userMessage = {
+    role:"user",
+    text:text
+  };
+
+  chat.messages.push(userMessage);
+  history.push(userMessage);
+
+  addMessage(text,"user");
+
+  chat.updatedAt = Date.now();
+  saveChats();
 
   send.disabled = true;
-  const loading = addMessage("Thinking...", "ai");
+  const loading = addMessage("Думаю...","ai");
 
   try {
     const response = await fetch("/api/chat", {
-      method: "POST",
-      headers: {"Content-Type":"application/json"},
-      body: JSON.stringify({
-        message: text,
-        history: history
+      method:"POST",
+      headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({
+        message:text,
+        history:history.slice(0,-1)
       })
     });
 
@@ -187,13 +473,19 @@ async function sendMessage() {
 
     loading.textContent = data.reply;
 
-    history.push(
-      {role:"user",text:text},
-      {role:"model",text:data.reply}
-    );
+    const answer = {
+      role:"model",
+      text:data.reply
+    };
 
-  } catch (error) {
-    loading.textContent = "Error: " + error.message;
+    history.push(answer);
+    chat.messages.push(answer);
+    chat.updatedAt = Date.now();
+
+    saveChats();
+
+  } catch(error) {
+    loading.textContent = "Ошибка: " + error.message;
   }
 
   send.disabled = false;
@@ -201,14 +493,24 @@ async function sendMessage() {
   messages.scrollTop = messages.scrollHeight;
 }
 
-function newChat() {
-  history = [];
-  messages.innerHTML = "";
+function toggleSidebar() {
+  sidebar.classList.toggle("open");
 }
 
-input.addEventListener("keydown", event => {
+function closeSidebar() {
+  sidebar.classList.remove("open");
+}
+
+input.addEventListener("keydown",event => {
   if (event.key === "Enter") sendMessage();
 });
+
+loadChats();
+renderChatList();
+
+if (chats.length) {
+  openChat(chats[0].id);
+}
 </script>
 
 </body>
