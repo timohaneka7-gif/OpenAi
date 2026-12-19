@@ -20,9 +20,7 @@
   --accent:#83e6b0;
   --accent-dark:#173b2b;
 }
-
 * {box-sizing:border-box;margin:0;padding:0}
-
 body {
   background:var(--bg);
   color:var(--text);
@@ -30,500 +28,156 @@ body {
   height:100dvh;
   overflow:hidden;
 }
-
 button,input,textarea,select {font:inherit}
 button {cursor:pointer}
-
-.app {
-  display:flex;
-  height:100dvh;
-  width:100%;
-}
-
+.app {display:flex;height:100dvh;width:100%}
 .sidebar {
-  width:255px;
-  flex-shrink:0;
-  background:#141917;
-  border-right:1px solid var(--border);
-  padding:18px 13px;
-  display:flex;
-  flex-direction:column;
-  transition:.25s;
-  z-index:10;
+  width:255px;flex-shrink:0;background:#141917;
+  border-right:1px solid var(--border);padding:18px 13px;
+  display:flex;flex-direction:column;transition:.25s;z-index:10;
 }
-
-.brand {
-  display:flex;
-  align-items:center;
-  gap:10px;
-  padding:5px 8px 22px;
-  font-size:19px;
-  font-weight:700;
-}
-
+.brand {display:flex;align-items:center;gap:10px;padding:5px 8px 22px;font-size:19px;font-weight:700}
 .logo {
-  width:34px;
-  height:34px;
-  display:grid;
-  place-items:center;
-  border-radius:11px;
-  background:var(--accent-dark);
-  color:var(--accent);
-  font-size:20px;
+  width:34px;height:34px;display:grid;place-items:center;
+  border-radius:11px;background:var(--accent-dark);
+  color:var(--accent);font-size:20px;
 }
-
 .new-chat {
-  width:100%;
-  border:1px solid #3b5145;
-  background:#1b2921;
-  color:var(--accent);
-  padding:12px;
-  border-radius:12px;
-  text-align:left;
-  margin-bottom:22px;
+  width:100%;border:1px solid #3b5145;background:#1b2921;
+  color:var(--accent);padding:12px;border-radius:12px;
+  text-align:left;margin-bottom:22px;
 }
-
-.nav-label {
-  color:var(--muted);
-  font-size:11px;
-  text-transform:uppercase;
-  letter-spacing:1px;
-  padding:0 10px 9px;
-}
-
+.nav-label {color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:1px;padding:0 10px 9px}
 .nav-btn {
-  width:100%;
-  display:flex;
-  align-items:center;
-  gap:11px;
-  color:#c2ccc6;
-  border:0;
-  background:transparent;
-  padding:11px;
-  border-radius:10px;
-  text-align:left;
-  margin-bottom:3px;
+  width:100%;display:flex;align-items:center;gap:11px;
+  color:#c2ccc6;border:0;background:transparent;padding:11px;
+  border-radius:10px;text-align:left;margin-bottom:3px;
 }
-
-.nav-btn:hover,.nav-btn.active {
-  background:var(--panel2);
-  color:white;
-}
-
-.sidebar-bottom {
-  margin-top:auto;
-  border-top:1px solid var(--border);
-  padding-top:12px;
-}
-
+.nav-btn:hover,.nav-btn.active {background:var(--panel2);color:white}
+.sidebar-bottom {margin-top:auto;border-top:1px solid var(--border);padding-top:12px}
 .account-btn {
-  width:100%;
-  display:flex;
-  align-items:center;
-  gap:10px;
-  padding:10px;
-  border:0;
-  background:transparent;
-  color:var(--text);
-  text-align:left;
-  border-radius:10px;
+  width:100%;display:flex;align-items:center;gap:10px;
+  padding:10px;border:0;background:transparent;color:var(--text);
+  text-align:left;border-radius:10px;
 }
-
 .avatar {
-  width:34px;
-  height:34px;
-  border-radius:50%;
-  display:grid;
-  place-items:center;
-  background:var(--accent-dark);
-  color:var(--accent);
-  font-weight:700;
+  width:34px;height:34px;border-radius:50%;display:grid;
+  place-items:center;background:var(--accent-dark);
+  color:var(--accent);font-weight:700;
 }
-
-.main {
-  flex:1;
-  min-width:0;
-  display:flex;
-  flex-direction:column;
-}
-
+.main {flex:1;min-width:0;display:flex;flex-direction:column}
 .topbar {
-  height:62px;
-  border-bottom:1px solid var(--border);
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-  padding:0 22px;
+  height:62px;border-bottom:1px solid var(--border);
+  display:flex;align-items:center;justify-content:space-between;padding:0 22px;
 }
-
-.top-left {
-  display:flex;
-  align-items:center;
-  gap:12px;
-}
-
+.top-left {display:flex;align-items:center;gap:12px}
 .topbar-title {font-weight:600}
-
 .model-select {
-  background:var(--panel);
-  border:1px solid var(--border);
-  color:var(--text);
-  padding:8px 11px;
-  border-radius:9px;
-  max-width:190px;
+  background:var(--panel);border:1px solid var(--border);
+  color:var(--text);padding:8px 11px;border-radius:9px;max-width:190px;
 }
-
-.menu-btn {
-  display:none;
-  background:transparent;
-  border:0;
-  color:white;
-  font-size:22px;
-}
-
-.workspace {
-  flex:1;
-  min-height:0;
-  display:flex;
-  flex-direction:column;
-  overflow:hidden;
-}
-
+.menu-btn {display:none;background:transparent;border:0;color:white;font-size:22px}
+.workspace {flex:1;min-height:0;display:flex;flex-direction:column;overflow:hidden}
 .welcome {
-  flex:1;
-  display:flex;
-  flex-direction:column;
-  justify-content:center;
-  align-items:center;
-  text-align:center;
-  padding:25px;
+  flex:1;display:flex;flex-direction:column;justify-content:center;
+  align-items:center;text-align:center;padding:25px;
 }
-
 .welcome-logo {
-  width:58px;
-  height:58px;
-  border-radius:19px;
-  background:var(--accent-dark);
-  color:var(--accent);
-  display:grid;
-  place-items:center;
-  font-size:30px;
-  margin-bottom:22px;
+  width:58px;height:58px;border-radius:19px;background:var(--accent-dark);
+  color:var(--accent);display:grid;place-items:center;font-size:30px;margin-bottom:22px;
 }
-
-.welcome h1 {
-  font-size:clamp(27px,5vw,42px);
-  letter-spacing:-1.5px;
-  margin-bottom:12px;
-}
-
-.welcome p {
-  color:var(--muted);
-  font-size:14px;
-  margin-bottom:27px;
-}
-
-.suggestions {
-  display:flex;
-  flex-wrap:wrap;
-  justify-content:center;
-  gap:9px;
-  max-width:650px;
-}
-
+.welcome h1 {font-size:clamp(27px,5vw,42px);letter-spacing:-1.5px;margin-bottom:12px}
+.welcome p {color:var(--muted);font-size:14px;margin-bottom:27px}
+.suggestions {display:flex;flex-wrap:wrap;justify-content:center;gap:9px;max-width:650px}
 .suggestion {
-  background:var(--panel);
-  color:#cbd5cf;
-  border:1px solid var(--border);
-  border-radius:12px;
-  padding:11px 14px;
-  font-size:13px;
+  background:var(--panel);color:#cbd5cf;border:1px solid var(--border);
+  border-radius:12px;padding:11px 14px;font-size:13px;
 }
-
-.suggestion:hover {
-  border-color:var(--accent);
-  color:var(--accent);
-}
-
-.messages {
-  flex:1;
-  overflow-y:auto;
-  padding:25px 18px 35px;
-  display:none;
-}
-
-.message {
-  max-width:790px;
-  margin:0 auto 24px;
-  display:flex;
-  gap:13px;
-  animation:appear .25s ease;
-}
-
-@keyframes appear {
-  from {opacity:0;transform:translateY(8px)}
-  to {opacity:1;transform:translateY(0)}
-}
-
+.suggestion:hover {border-color:var(--accent);color:var(--accent)}
+.messages {flex:1;overflow-y:auto;padding:25px 18px 35px;display:none}
+.message {max-width:790px;margin:0 auto 24px;display:flex;gap:13px;animation:appear .25s ease}
+@keyframes appear {from {opacity:0;transform:translateY(8px)}to {opacity:1;transform:translateY(0)}}
 .message-avatar {
-  width:31px;
-  height:31px;
-  flex-shrink:0;
-  border-radius:10px;
-  display:grid;
-  place-items:center;
-  background:var(--panel2);
-  color:var(--accent);
-  font-size:13px;
+  width:31px;height:31px;flex-shrink:0;border-radius:10px;
+  display:grid;place-items:center;background:var(--panel2);color:var(--accent);font-size:13px;
 }
-
-.message.user .message-avatar {
-  background:#29352e;
-  color:white;
-}
-
-.message-content {
-  min-width:0;
-  flex:1;
-  line-height:1.7;
-  font-size:14px;
-  overflow-wrap:anywhere;
-}
-
+.message.user .message-avatar {background:#29352e;color:white}
+.message-content {min-width:0;flex:1;line-height:1.7;font-size:14px;overflow-wrap:anywhere}
 .message-content pre {
-  background:#090d0b;
-  border:1px solid var(--border);
-  border-radius:10px;
-  padding:14px;
-  overflow-x:auto;
-  margin:10px 0;
-  white-space:pre-wrap;
+  background:#090d0b;border:1px solid var(--border);border-radius:10px;
+  padding:14px;overflow-x:auto;margin:10px 0;white-space:pre-wrap;
 }
-
-.message-content code {
-  background:#252e29;
-  padding:2px 5px;
-  border-radius:5px;
-}
-
-.message-content pre code {
-  background:transparent;
-  padding:0;
-}
-
+.message-content code {background:#252e29;padding:2px 5px;border-radius:5px}
+.message-content pre code {background:transparent;padding:0}
 .message-content p {margin-bottom:9px}
-
-.message-actions {
-  display:flex;
-  gap:8px;
-  margin-top:8px;
-}
-
-.message-actions button {
-  border:0;
-  background:transparent;
-  color:var(--muted);
-  font-size:12px;
-}
-
+.message-actions {display:flex;gap:8px;margin-top:8px}
+.message-actions button {border:0;background:transparent;color:var(--muted);font-size:12px}
 .message-actions button:hover {color:var(--accent)}
-
-.typing {
-  color:var(--muted);
-  font-size:13px;
-  animation:pulse 1s infinite alternate;
-}
-
+.typing {color:var(--muted);font-size:13px;animation:pulse 1s infinite alternate}
 @keyframes pulse {to {opacity:.4}}
-
-.composer-area {
-  padding:12px 18px 20px;
-  width:100%;
-  max-width:850px;
-  margin:0 auto;
-}
-
+.composer-area {padding:12px 18px 20px;width:100%;max-width:850px;margin:0 auto}
 .composer {
-  background:var(--panel);
-  border:1px solid #34423a;
-  border-radius:17px;
-  padding:12px;
-  display:flex;
-  align-items:flex-end;
-  gap:10px;
-  transition:.2s;
+  background:var(--panel);border:1px solid #34423a;border-radius:17px;
+  padding:12px;display:flex;align-items:flex-end;gap:10px;transition:.2s;
 }
-
-.composer:focus-within {
-  border-color:#6dcf98;
-  box-shadow:0 0 0 3px #83e6b012;
-}
-
+.composer:focus-within {border-color:#6dcf98;box-shadow:0 0 0 3px #83e6b012}
 #prompt {
-  flex:1;
-  min-width:0;
-  max-height:150px;
-  resize:none;
-  background:transparent;
-  color:var(--text);
-  border:0;
-  outline:0;
-  padding:7px;
-  font-size:14px;
+  flex:1;min-width:0;max-height:150px;resize:none;background:transparent;
+  color:var(--text);border:0;outline:0;padding:7px;font-size:14px;
 }
-
 #prompt::placeholder {color:#7d8982}
-
 .send-btn {
-  width:38px;
-  height:38px;
-  flex-shrink:0;
-  border:0;
-  border-radius:11px;
-  background:var(--accent);
-  color:#102017;
-  font-size:18px;
-  font-weight:700;
+  width:38px;height:38px;flex-shrink:0;border:0;border-radius:11px;
+  background:var(--accent);color:#102017;font-size:18px;font-weight:700;
 }
-
 .send-btn:disabled {opacity:.4;cursor:not-allowed}
-
-.disclaimer {
-  text-align:center;
-  color:#737f77;
-  font-size:10px;
-  margin-top:10px;
-}
-
-.history-list {
-  padding:12px;
-  overflow-y:auto;
-}
-
+.disclaimer {text-align:center;color:#737f77;font-size:10px;margin-top:10px}
+.history-list {padding:12px;overflow-y:auto}
 .history-item {
-  width:100%;
-  display:block;
-  padding:11px;
-  margin-bottom:5px;
-  text-align:left;
-  color:#cbd5cf;
-  background:transparent;
-  border:0;
-  border-radius:9px;
-  overflow:hidden;
-  text-overflow:ellipsis;
-  white-space:nowrap;
+  width:100%;display:block;padding:11px;margin-bottom:5px;text-align:left;
+  color:#cbd5cf;background:transparent;border:0;border-radius:9px;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
 }
-
 .history-item:hover {background:var(--panel2)}
-
 .overlay {
-  position:fixed;
-  inset:0;
-  z-index:30;
-  background:#0009;
-  display:none;
-  align-items:center;
-  justify-content:center;
-  padding:15px;
+  position:fixed;inset:0;z-index:30;background:#0009;display:none;
+  align-items:center;justify-content:center;padding:15px;
 }
-
 .modal {
-  width:100%;
-  max-width:410px;
-  background:#1a211e;
-  border:1px solid var(--border);
-  border-radius:18px;
-  padding:23px;
-  box-shadow:0 20px 80px #0008;
-  animation:appear .2s ease;
+  width:100%;max-width:410px;background:#1a211e;border:1px solid var(--border);
+  border-radius:18px;padding:23px;box-shadow:0 20px 80px #0008;animation:appear .2s ease;
 }
-
 .modal h2 {font-size:20px;margin-bottom:8px}
 .modal p {color:var(--muted);font-size:13px;margin-bottom:18px}
-
 .modal input {
-  width:100%;
-  background:#101613;
-  color:white;
-  border:1px solid var(--border);
-  border-radius:10px;
-  padding:12px;
-  margin-bottom:10px;
-  outline:none;
+  width:100%;background:#101613;color:white;border:1px solid var(--border);
+  border-radius:10px;padding:12px;margin-bottom:10px;outline:none;
 }
-
 .modal input:focus {border-color:var(--accent)}
-
 .primary-btn {
-  width:100%;
-  padding:12px;
-  border:0;
-  border-radius:10px;
-  background:var(--accent);
-  color:#102017;
-  font-weight:700;
-  margin-top:5px;
+  width:100%;padding:12px;border:0;border-radius:10px;
+  background:var(--accent);color:#102017;font-weight:700;margin-top:5px;
 }
-
 .secondary-btn {
-  width:100%;
-  padding:11px;
-  background:transparent;
-  color:var(--muted);
-  border:1px solid var(--border);
-  border-radius:10px;
-  margin-top:9px;
+  width:100%;padding:11px;background:transparent;color:var(--muted);
+  border:1px solid var(--border);border-radius:10px;margin-top:9px;
 }
-
-.modal-close {
-  float:right;
-  background:transparent;
-  color:var(--muted);
-  border:0;
-  font-size:20px;
-}
-
-.status {
-  font-size:12px;
-  color:var(--muted);
-  margin-top:12px;
-  min-height:16px;
-}
-
-.page-panel {
-  display:none;
-  padding:25px;
-  overflow:auto;
-}
-
+.modal-close {float:right;background:transparent;color:var(--muted);border:0;font-size:20px}
+.status {font-size:12px;color:var(--muted);margin-top:12px;min-height:16px}
+.page-panel {display:none;padding:25px;overflow:auto}
 .page-panel h2 {margin-bottom:15px}
 .page-panel p {color:var(--muted);font-size:14px;margin-bottom:12px}
-
 .setting-row {
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-  gap:15px;
-  padding:15px 0;
-  border-bottom:1px solid var(--border);
+  display:flex;align-items:center;justify-content:space-between;gap:15px;
+  padding:15px 0;border-bottom:1px solid var(--border);
 }
-
 .setting-row select {
-  background:var(--panel);
-  color:white;
-  border:1px solid var(--border);
-  padding:8px;
-  border-radius:8px;
+  background:var(--panel);color:white;border:1px solid var(--border);
+  padding:8px;border-radius:8px;
 }
-
 @media(max-width:700px) {
   .sidebar {
-    position:fixed;
-    left:-270px;
-    top:0;
-    bottom:0;
-    height:100dvh;
+    position:fixed;left:-270px;top:0;bottom:0;height:100dvh;
     box-shadow:10px 0 40px #0005;
   }
   .sidebar.open {left:0}
@@ -541,22 +195,14 @@ button {cursor:pointer}
 
 <body>
 <div class="app">
-
 <aside class="sidebar" id="sidebar">
-  <div class="brand">
-    <div class="logo">✳</div>
-    <span>OpenAI Workspace</span>
-  </div>
-
+  <div class="brand"><div class="logo">✳</div><span>OpenAI Workspace</span></div>
   <button class="new-chat" onclick="newChat()">＋ Новый чат</button>
-
   <div class="nav-label">Рабочее пространство</div>
-
   <button class="nav-btn active" onclick="showPage('home',this)">⌂ Главная</button>
   <button class="nav-btn" onclick="showPage('history',this)">◷ История чатов</button>
   <button class="nav-btn" onclick="showPage('settings',this)">⚙ Настройки</button>
   <button class="nav-btn" id="adminNav" style="display:none" onclick="openAdmin()">♙ Администратор</button>
-
   <div class="sidebar-bottom">
     <button class="account-btn" onclick="openAccount()">
       <div class="avatar" id="avatar">?</div>
@@ -569,88 +215,77 @@ button {cursor:pointer}
 </aside>
 
 <main class="main">
-  <header class="topbar">
-    <div class="top-left">
-      <button class="menu-btn" onclick="toggleSidebar()">☰</button>
-      <div class="topbar-title">AI Workspace</div>
-    </div>
+<header class="topbar">
+  <div class="top-left">
+    <button class="menu-btn" onclick="toggleSidebar()">☰</button>
+    <div class="topbar-title">AI Workspace</div>
+  </div>
+  <select class="model-select" id="modelSelect" title="Модель">
+    <option value="gemini-3.5-flash-lite">Gemini Flash Lite</option>
+  </select>
+</header>
 
-    <select class="model-select" id="modelSelect" title="Модель">
+<section class="workspace" id="homePage">
+  <div class="welcome" id="welcome">
+    <div class="welcome-logo">✳</div>
+    <h1>Что будем создавать?</h1>
+    <p>Твоё пространство для идей, проектов и искусственного интеллекта.</p>
+    <div class="suggestions">
+      <button class="suggestion" onclick="useSuggestion('Напиши план моего проекта')">Создать проект</button>
+      <button class="suggestion" onclick="useSuggestion('Объясни сложную тему простыми словами')">Изучить тему</button>
+      <button class="suggestion" onclick="useSuggestion('Помоги написать код')">Написать код</button>
+    </div>
+  </div>
+  <div class="messages" id="messages"></div>
+  <div class="composer-area">
+    <div class="composer">
+      <textarea id="prompt" rows="1" placeholder="Спроси что-нибудь..." onkeydown="handleKey(event)" oninput="resizePrompt(this)"></textarea>
+      <button class="send-btn" id="sendBtn" onclick="sendMessage()">↑</button>
+    </div>
+    <div class="disclaimer">AI может ошибаться. Проверяй важную информацию.</div>
+  </div>
+</section>
+
+<section class="page-panel" id="historyPage">
+  <h2>История чатов</h2>
+  <p>Твои сохранённые разговоры на этом устройстве.</p>
+  <div class="history-list" id="historyList"></div>
+</section>
+
+<section class="page-panel" id="settingsPage">
+  <h2>Настройки</h2>
+  <p>Настрой своё рабочее пространство.</p>
+  <div class="setting-row">
+    <span>Модель AI</span>
+    <select id="settingsModel" onchange="changeModel(this.value)">
       <option value="gemini-3.5-flash-lite">Gemini Flash Lite</option>
     </select>
-  </header>
-
-  <section class="workspace" id="homePage">
-    <div class="welcome" id="welcome">
-      <div class="welcome-logo">✳</div>
-      <h1>Что будем создавать?</h1>
-      <p>Твоё пространство для идей, проектов и искусственного интеллекта.</p>
-
-      <div class="suggestions">
-        <button class="suggestion" onclick="useSuggestion('Напиши план моего проекта')">Создать проект</button>
-        <button class="suggestion" onclick="useSuggestion('Объясни сложную тему простыми словами')">Изучить тему</button>
-        <button class="suggestion" onclick="useSuggestion('Помоги написать код')">Написать код</button>
-      </div>
-    </div>
-
-    <div class="messages" id="messages"></div>
-
-    <div class="composer-area">
-      <div class="composer">
-        <textarea id="prompt" rows="1" placeholder="Спроси что-нибудь..." onkeydown="handleKey(event)" oninput="resizePrompt(this)"></textarea>
-        <button class="send-btn" id="sendBtn" onclick="sendMessage()">↑</button>
-      </div>
-      <div class="disclaimer">AI может ошибаться. Проверяй важную информацию.</div>
-    </div>
-  </section>
-
-  <section class="page-panel" id="historyPage">
-    <h2>История чатов</h2>
-    <p>Твои сохранённые разговоры на этом устройстве.</p>
-    <div class="history-list" id="historyList"></div>
-  </section>
-
-  <section class="page-panel" id="settingsPage">
-    <h2>Настройки</h2>
-    <p>Настрой своё рабочее пространство.</p>
-
-    <div class="setting-row">
-      <span>Модель AI</span>
-      <select id="settingsModel" onchange="changeModel(this.value)">
-        <option value="gemini-3.5-flash-lite">Gemini Flash Lite</option>
-      </select>
-    </div>
-
-    <div class="setting-row">
-      <span>Очистить историю</span>
-      <button class="secondary-btn" style="width:auto;margin:0" onclick="clearAllChats()">Очистить</button>
-    </div>
-
-    <div class="setting-row">
-      <span>Аккаунт</span>
-      <button class="secondary-btn" style="width:auto;margin:0" onclick="openAccount()">Открыть</button>
-    </div>
-  </section>
+  </div>
+  <div class="setting-row">
+    <span>Очистить историю</span>
+    <button class="secondary-btn" style="width:auto;margin:0" onclick="clearAllChats()">Очистить</button>
+  </div>
+  <div class="setting-row">
+    <span>Аккаунт</span>
+    <button class="secondary-btn" style="width:auto;margin:0" onclick="openAccount()">Открыть</button>
+  </div>
+</section>
 </main>
 </div>
 
-<!-- AUTH MODAL -->
 <div class="overlay" id="authModal">
   <div class="modal">
     <button class="modal-close" onclick="closeModal('authModal')">×</button>
     <h2 id="authTitle">Вход в аккаунт</h2>
     <p id="authDescription">Войди, чтобы пользоваться AI Workspace.</p>
-
     <input id="authEmail" type="email" placeholder="Электронная почта">
     <input id="authPassword" type="password" placeholder="Пароль">
-
     <button class="primary-btn" onclick="submitAuth()">Продолжить</button>
     <button class="secondary-btn" onclick="toggleAuthMode()" id="authSwitch">Создать аккаунт</button>
     <div class="status" id="authStatus"></div>
   </div>
 </div>
 
-<!-- ACCOUNT MODAL -->
 <div class="overlay" id="accountModal">
   <div class="modal">
     <button class="modal-close" onclick="closeModal('accountModal')">×</button>
@@ -663,7 +298,6 @@ button {cursor:pointer}
   </div>
 </div>
 
-<!-- ADMIN MODAL -->
 <div class="overlay" id="adminModal">
   <div class="modal">
     <button class="modal-close" onclick="closeModal('adminModal')">×</button>
@@ -681,6 +315,18 @@ const SUPABASE_ANON_KEY = "sb_publishable_-epmJ0AXRtQvq5L0BY0fOQ_0HjbBSbM";
 
 // API
 const API = "";
+
+// Проверка загрузки Supabase
+if (!window.supabase || !window.supabase.createClient) {
+  document.body.innerHTML = `
+    <div style="padding:25px;color:white;background:#101312;font-family:Arial">
+      <h2>Ошибка подключения</h2>
+      <p>Supabase не загрузился. Проверь интернет и обнови страницу.</p>
+    </div>
+  `;
+  throw new Error("Supabase CDN не загрузился");
+}
+
 const supabase = window.supabase.createClient(
   SUPABASE_URL,
   SUPABASE_ANON_KEY
@@ -707,30 +353,19 @@ function escapeHTML(value) {
 
 function formatText(value) {
   let text = escapeHTML(value);
-
   text = text.replace(/```([\s\S]*?)```/g, (_, code) =>
     "<pre><code>" + code.trim() + "</code></pre>"
   );
-
   text = text.replace(/`([^`]+)`/g, "<code>$1</code>");
   text = text.replace(/\*\*(.*?)\*\*/g, "<strong>$1</strong>");
   text = text.replace(/\*(.*?)\*/g, "<em>$1</em>");
   text = text.replace(/\n/g, "<br>");
-
   return text;
 }
 
-function openModal(id) {
-  $(id).style.display = "flex";
-}
-
-function closeModal(id) {
-  $(id).style.display = "none";
-}
-
-function toggleSidebar() {
-  $("sidebar").classList.toggle("open");
-}
+function openModal(id) { $(id).style.display = "flex"; }
+function closeModal(id) { $(id).style.display = "none"; }
+function toggleSidebar() { $("sidebar").classList.toggle("open"); }
 
 function useSuggestion(text) {
   $("prompt").value = text;
@@ -759,9 +394,7 @@ function showPage(page, button) {
   );
 
   if (button) button.classList.add("active");
-
   if (page === "history") renderHistory();
-
   $("sidebar").classList.remove("open");
 }
 
@@ -787,11 +420,7 @@ function createChat() {
 
 function saveChats() {
   if (!currentUser) return;
-
-  localStorage.setItem(
-    "ow_chats_" + currentUser.id,
-    JSON.stringify(chats)
-  );
+  localStorage.setItem("ow_chats_" + currentUser.id,JSON.stringify(chats));
 }
 
 function loadChats() {
@@ -799,11 +428,8 @@ function loadChats() {
     chats = [];
     return;
   }
-
   try {
-    chats = JSON.parse(
-      localStorage.getItem("ow_chats_" + currentUser.id) || "[]"
-    );
+    chats = JSON.parse(localStorage.getItem("ow_chats_" + currentUser.id) || "[]");
   } catch {
     chats = [];
   }
@@ -840,7 +466,6 @@ function openChat(id) {
 
   $("welcome").style.display = "none";
   $("messages").style.display = "block";
-
   showPage("home",document.querySelector(".nav-btn"));
   $("messages").scrollTop = $("messages").scrollHeight;
 }
@@ -848,7 +473,6 @@ function openChat(id) {
 function addMessage(role,content,save=true) {
   const container = $("messages");
   const item = document.createElement("div");
-
   item.className = "message " + role;
 
   const avatar = document.createElement("div");
@@ -899,7 +523,6 @@ function showTyping() {
   item.id = "typingIndicator";
   item.innerHTML =
     '<div class="message-avatar">✳</div><div class="message-content typing">Gemini думает...</div>';
-
   $("messages").appendChild(item);
   $("messages").scrollTop = $("messages").scrollHeight;
 }
@@ -909,7 +532,6 @@ async function sendMessage() {
 
   const input = $("prompt");
   const message = input.value.trim();
-
   if (!message) return;
 
   if (!currentUser) {
@@ -939,7 +561,6 @@ async function sendMessage() {
       changeModel(option.value);
       addMessage("model","Модель изменена на " + option.textContent);
     } else {
-      
       addMessage("model","Такая модель не найдена. Используй список моделей.");
     }
 
@@ -955,13 +576,13 @@ async function sendMessage() {
     chat.title = message.slice(0,45);
   }
 
+  // ИСПРАВЛЕНО: сервер ожидает поле text, а не content
   const history = chat ? chat.messages.slice(-20).map(item => ({
     role:item.role,
-    content:item.content
+    text:item.content
   })) : [];
 
   addMessage("user",message);
-
   input.value = "";
   input.style.height = "auto";
 
@@ -973,292 +594,4 @@ async function sendMessage() {
     const {data:sessionData} = await supabase.auth.getSession();
     const token = sessionData.session?.access_token;
 
-    if (!token) throw new Error("Сессия истекла. Войди снова.");
-
-    const response = await fetch(API + "/api/chat",{
-      method:"POST",
-      headers:{
-        "Content-Type":"application/json",
-        "Authorization":"Bearer " + token
-      },
-      body:JSON.stringify({
-        message,
-        history,
-        model:$("modelSelect").value
-      })
-    });
-
-    const data = await response.json();
-
-    if (!response.ok) {
-      throw new Error(data.error || data.message || "Ошибка сервера");
-    }
-
-    $("typingIndicator")?.remove();
-    addMessage("model",data.reply || "Сервер не вернул ответ.");
-
-  } catch(error) {
-    $("typingIndicator")?.remove();
-    addMessage("model","Ошибка: " + error.message);
-  } finally {
-    busy = false;
-    $("sendBtn").disabled = false;
-    input.focus();
-    saveChats();
-  }
-}
-
-// MODELS
-async function loadModels() {
-  try {
-    const response = await fetch("/api/models");
-    if (!response.ok) return;
-
-    const data = await response.json();
-    const models = Array.isArray(data) ? data : data.models;
-
-    if (!Array.isArray(models)) return;
-
-    const selects = [$("modelSelect"),$("settingsModel")];
-
-    selects.forEach(select => {
-      select.innerHTML = "";
-
-      models.forEach(model => {
-        const value = typeof model === "string" ? model : model.id || model.name;
-        const label = typeof model === "string" ? model : model.name || model.id;
-
-        if (!value) return;
-
-        const option = document.createElement("option");
-        option.value = value;
-        option.textContent = label;
-        select.appendChild(option);
-      });
-    });
-
-    const defaultModel = data.defaultModel || models[0];
-    const defaultValue = typeof defaultModel === "string"
-      ? defaultModel
-      : defaultModel.id;
-
-    if (defaultValue) changeModel(defaultValue);
-
-  } catch(error) {
-    console.error("Models:",error);
-  }
-}
-
-function changeModel(value) {
-  $("modelSelect").value = value;
-  $("settingsModel").value = value;
-}
-
-// AUTH
-function openAuth() {
-  closeModal("accountModal");
-  authMode = "login";
-  updateAuthMode();
-  openModal("authModal");
-}
-
-function toggleAuthMode() {
-  authMode = authMode === "login" ? "register" : "login";
-  updateAuthMode();
-}
-
-function updateAuthMode() {
-  $("authTitle").textContent =
-    authMode === "login" ? "Вход в аккаунт" : "Создание аккаунта";
-
-  $("authDescription").textContent =
-    authMode === "login"
-      ? "Войди, чтобы пользоваться AI Workspace."
-      : "Создай аккаунт для доступа к рабочему пространству.";
-
-  $("authSwitch").textContent =
-    authMode === "login" ? "Создать аккаунт" : "Уже есть аккаунт? Войти";
-
-  $("authStatus").textContent = "";
-}
-
-async function submitAuth() {
-  const email = $("authEmail").value.trim();
-  const password = $("authPassword").value;
-
-  if (!email || !password) {
-    $("authStatus").textContent = "Заполни оба поля.";
-    return;
-  }
-
-  $("authStatus").textContent = "Подключение...";
-
-  try {
-    let result;
-
-    if (authMode === "register") {
-      result = await supabase.auth.signUp({email,password});
-    } else {
-      result = await supabase.auth.signInWithPassword({email,password});
-    }
-
-    if (result.error) throw result.error;
-
-    if (authMode === "register" && !result.data.session) {
-      $("authStatus").textContent =
-        "Аккаунт создан. Проверь почту, если требуется подтверждение.";
-      return;
-    }
-
-    $("authStatus").textContent = "Готово!";
-    await loadAccount();
-    setTimeout(() => closeModal("authModal"),500);
-
-  } catch(error) {
-    $("authStatus").textContent = error.message;
-  }
-}
-
-async function logout() {
-  await supabase.auth.signOut();
-  currentUser = null;
-  currentProfile = null;
-  chats = [];
-  currentChatId = null;
-
-  updateAccountUI();
-  newChat();
-  closeModal("accountModal");
-}
-
-async function loadAccount() {
-  const {data} = await supabase.auth.getSession();
-  currentUser = data.session?.user || null;
-
-  if (!currentUser) {
-    currentProfile = null;
-    updateAccountUI();
-    return;
-  }
-
-  try {
-    const response = await fetch("/api/account",{
-      headers:{
-        "Authorization":"Bearer " + data.session.access_token
-      }
-    });
-
-    const result = await response.json();
-
-    if (response.ok) {
-      currentProfile = result;
-    } else {
-      currentProfile = null;
-      console.error(result);
-    }
-  } catch(error) {
-    console.error("Account:",error);
-  }
-
-  updateAccountUI();
-  loadChats();
-  checkAdmin();
-}
-
-function updateAccountUI() {
-  const email = currentUser?.email || "Гость";
-
-  $("accountName").textContent = email;
-  $("accountStatus").textContent = currentUser ? "В сети" : "Не выполнен вход";
-  $("avatar").textContent = email[0].toUpperCase();
-
-  $("profileEmail").textContent = email;
-  $("profileRole").textContent = currentProfile
-    ? "Роль: " + currentProfile.role
-    : "";
-
-  $("loginButton").style.display = currentUser ? "none" : "block";
-  $("logoutButton").style.display = currentUser ? "block" : "none";
-}
-
-function openAccount() {
-  updateAccountUI();
-  openModal("accountModal");
-}
-
-async function checkAdmin() {
-  if (!currentUser) {
-    $("adminNav").style.display = "none";
-    return;
-  }
-
-  try {
-    const {data} = await supabase.auth.getSession();
-
-    const response = await fetch("/api/admin/check",{
-      headers:{
-        "Authorization":"Bearer " + data.session.access_token
-      }
-    });
-
-    const result = await response.json();
-
-    $("adminNav").style.display =
-      response.ok && result.admin ? "flex" : "none";
-
-  } catch(error) {
-    $("adminNav").style.display = "none";
-  }
-}
-
-async function openAdmin() {
-  openModal("adminModal");
-  $("adminContent").textContent = "Проверка доступа...";
-
-  try {
-    const {data} = await supabase.auth.getSession();
-
-    const response = await fetch("/api/admin/check",{
-      headers:{
-        "Authorization":"Bearer " + data.session.access_token
-      }
-    });
-
-    const result = await response.json();
-
-    if (!response.ok || !result.admin) {
-      throw new Error("Нет доступа.");
-    }
-
-    $("adminContent").innerHTML =
-      "<p>Статус: администратор</p><p>Доступ к панели подтверждён.</p>";
-
-  } catch(error) {
-    $("adminContent").textContent = error.message;
-  }
-}
-
-function clearAllChats() {
-  if (!confirm("Удалить всю локальную историю чатов?")) return;
-
-  chats = [];
-  saveChats();
-  newChat();
-  renderHistory();
-}
-
-// START
-async function init() {
-  await loadModels();
-  await loadAccount();
-
-  supabase.auth.onAuthStateChange(() => {
-    setTimeout(loadAccount,0);
-  });
-}
-
-init();
-</script>
-</body>
-</html>
-
+   
