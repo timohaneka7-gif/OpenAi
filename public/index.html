@@ -316,20 +316,10 @@ const SUPABASE_ANON_KEY = "sb_publishable_-epmJ0AXRtQvq5L0BY0fOQ_0HjbBSbM";
 // API
 const API = "";
 
-// Проверка загрузки Supabase
-if (!window.supabase || !window.supabase.createClient) {
-  document.body.innerHTML = `
-    <div style="padding:25px;color:white;background:#101312;font-family:Arial">
-      <h2>Ошибка подключения</h2>
-      <p>Supabase не загрузился. Проверь интернет и обнови страницу.</p>
-    </div>
-  `;
-  throw new Error("Supabase CDN не загрузился");
-}
-
-const supabase = window.supabase.createClient(
-  SUPABASE_URL,
-  SUPABASE_ANON_KEY
+// Безопасная инициализация Supabase
+const supabase = window.supabase?.createClient
+  ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
+  : null;
 );
 
 let currentUser = null;
