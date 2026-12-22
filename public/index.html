@@ -574,6 +574,15 @@ button {cursor:pointer;transition:.2s ease}
 </div>
 
 <script>
+  window.onerror = function(message, source, line) {
+  alert("ОШИБКА JS: " + message + " | Строка: " + line);
+};
+
+window.onunhandledrejection = function(event) {
+  alert("ОШИБКА PROMISE: " + event.reason);
+};
+
+alert("JavaScript запущен!");
 // SUPABASE CONFIG
 const SUPABASE_URL = "https://zxxqexcyvwdrrrayxnrn.supabase.co";
 const SUPABASE_ANON_KEY = "sb_publishable_-epmJ0AXRtQvq5L0BY0fOQ_0HjbBSbM";
