@@ -1120,6 +1120,15 @@ async function init() {
 }
 
 init();
+  window.addEventListener("error", function(e) {
+  alert("JS ERROR: " + e.message + " | Строка: " + e.lineno);
+});
+
+window.addEventListener("unhandledrejection", function(e) {
+  alert("PROMISE ERROR: " + e.reason);
+});
+
+console.log("AI Workspace JS запущен");
 </script>
 </body>
 </html>
